@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Requests\Goals;
+
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreGoalRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return $this->user() !== null;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        $minTarget = (int) config('healthsync.goal.min_target_seconds');
+        $maxWeekly = (int) config('healthsync.goal.max_weekly_target_seconds');
+
+        return [
+            'title' => ['nullable', 'string', 'max:60'],
+            'metric' => ['required', 'string', Rule::in(['duration'])],
+            'activity_type' => ['nullable', 'string', Rule::in(['walking', 'jogging'])],
+            'period' => ['required', 'string', Rule::in(['daily', 'weekly'])],
+            'target_value' => [
+                'bail',
+                'required',
+                'integer',
+                'between:'.$minTarget.','.$maxWeekly,
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $period = $this->input('period');
+
+                    if (! is_int($value)) {
+                        return;
+                    }
+
+                    $max = $period === 'weekly'
+                        ? (int) config('healthsync.goal.max_weekly_target_seconds')
+                        : (int) config('healthsync.goal.max_daily_target_seconds');
+
+                    if ($value > $max) {
+                        $fail('The goal target exceeds the configured limit for its period.');
+                    }
+                },
+            ],
+            'is_active' => ['sometimes', 'boolean'],
+            'user_id' => ['missing'],
+        ];
+    }
+}
