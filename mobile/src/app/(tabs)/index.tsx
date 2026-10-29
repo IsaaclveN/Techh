@@ -373,11 +373,11 @@ export default function HomeScreen() {
                 />
               ))}
             </Card>
+            <SectionHeader
+              caption="Resets every Monday"
+              title="Weekly tasks"
+            />
             <Card style={styles.tasksCard}>
-              <SectionHeader
-                caption="Resets every Monday"
-                title="Weekly tasks"
-              />
               {computeWeeklyTasks(activities ?? [], now, currentLevel).map((weeklyTask, index) => (
                 <TaskRow
                   isLast={index === 3}
