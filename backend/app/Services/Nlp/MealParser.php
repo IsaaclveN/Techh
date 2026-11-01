@@ -59,12 +59,37 @@ class MealParser
         $normalized = (string) preg_replace('/[^\p{L}\p{N}\s\-]/u', ' ', $normalized);
         $normalized = (string) preg_replace('/\s+/', ' ', $normalized);
 
+        $tags = $this->extractTags($normalized);
+
         return [
             'meal_type' => $this->detectMealType($normalized),
             'items' => $this->extractItems($normalized),
-            'tags' => $this->extractTags($normalized),
+            'tags' => $tags,
+            'recommendation' => $this->recommendation($tags),
             'raw' => $raw,
         ];
+    }
+
+    /**
+     * Suggest a healthier swap when the meal contains less-healthy tags.
+     *
+     * @param  array<int, string>  $tags
+     */
+    private function recommendation(array $tags): ?string
+    {
+        $tips = [
+            'fried' => 'Try grilled or steamed alternatives — e.g., inihaw na isda o nilagang manok instead of prito.',
+            'sugary-drink' => 'Swap sugary drinks for water or unsweetened tea — mas okay ang tubig bago softdrinks o milk tea.',
+            'processed' => 'Replace processed foods with whole options — e.g., fresh na prutas, gulay, o itlog instead of canned o instant.',
+        ];
+
+        foreach ($tips as $tag => $tip) {
+            if (in_array($tag, $tags, true)) {
+                return $tip;
+            }
+        }
+
+        return null;
     }
 
     private function detectMealType(string $text): string

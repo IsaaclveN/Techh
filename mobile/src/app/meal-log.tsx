@@ -20,6 +20,7 @@ type MealParseResult = {
   meal_type: string;
   items: string[];
   tags: string[];
+  recommendation: string | null;
   raw: string;
 };
 
@@ -156,6 +157,9 @@ export default function MealLogScreen() {
                   ))}
                 </View>
               </View>
+            ) : null}
+            {parsed.recommendation ? (
+              <InlineMessage message={parsed.recommendation} tone="info" />
             ) : null}
             <AppButton
               disabled={saveMutation.isPending || saved}

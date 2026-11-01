@@ -1,171 +1,79 @@
-# CHAPTER 1
-## The Problem and Its Setting
+# Chapter 1
 
-### Title
+## INTRODUCTION
 
-**HealthSync: A Gamified Mobile Health and Wellness Application with
-Personalized Recommendations, Machine Learning Analytics, and Natural
-Language Processing**
+### Project Context
 
----
+Health problems linked to physical inactivity continue to grow worldwide. According to the World Health Organization (2020), around one in four adults globally does not meet the recommended 150 minutes of moderate physical activity per week, and insufficient activity is associated with roughly five million preventable deaths annually. In the Philippines, the situation is similar; reports from the Department of Health have repeatedly flagged sedentary lifestyles as a contributing factor to the country's rising cases of obesity, diabetes, and cardiovascular disease (Department of Health, 2021). Simply put, many people know they should move more but struggle to build the habit.
 
-### 1.1 Background of the Study
+At the same time, smartphones have become a natural tool for health intervention. Mobile health (mHealth) applications can track physical activity, deliver reminders, and provide guidance at almost no cost to the user. Lee et al. (2019) noted in their review of fitness applications that accessibility is the technology's biggest strength — the phone is always within reach, so the barrier to recording an activity is low. However, the same body of research repeatedly points out a persistent weakness: engagement drops quickly. Studies on app usage patterns have found that a large share of users abandon health and fitness apps within the first few weeks because the experience feels like extra work rather than something enjoyable (Krebs & Duncan, 2015).
 
-Physical inactivity and poor dietary habits remain persistent public-health
-concerns among students and young adults. While commercial fitness
-applications such as Strava, Fitbit, and MyFitnessPal demonstrate that
-mobile technology can motivate healthier behavior, most of these
-applications are either subscription-gated, collect extensive personal data
-with limited transparency, or are designed primarily for serious athletes
-rather than beginners who need encouragement and structure.
+Gamification is one of the most studied answers to this engagement problem. Hamari, Koivisto and Sarsa (2014) reviewed 24 empirical studies on gamification and concluded that game elements such as points, badges, and challenges generally produce positive motivational effects, particularly in contexts where long-term behavior change is the goal. Commercial platforms provide a clear example. Strava, a leading fitness application, retains its user base largely through achievements, personal records, streaks, and social sharing — features that turn solitary exercise into something closer to a game (Strava, 2023). In contrast, most locally available health-monitoring applications still behave like digital logbooks: they ask users to manually encode every detail, which is exactly the kind of friction that research links to early abandonment.
 
-Existing record-keeping solutions frequently reduce health tracking to
-basic create-read-update-delete operations: users manually enter data that
-the application stores but does not interpret. Such systems provide little
-guidance, no motivational loop, and no evidence-based personalization. The
-opportunity, therefore, is to build a native mobile application that
-(1) automatically captures physical activity using the smartphone's GPS,
-(2) transforms raw activity data into meaningful, explainable insights
-through machine learning, (3) understands free-text meal descriptions in
-both English and Filipino through natural language processing, and
-(4) sustains engagement through gamification mechanics such as experience
-points, levels, streaks, achievements, personal records, and opt-in
-leaderboards — all while keeping user data private by default.
+Another issue is fit. Popular diet and nutrition applications assume Western food vocabulary and structured input — users search for "grilled chicken breast" in a database and log servings. This model works poorly for Filipino users who describe meals in Taglish and eat dishes that rarely appear in Western food databases. Natural language processing (NLP) offers a practical middle ground: even a rule-based parser can extract meal type, food items, and simple health tags from a free-text description such as "almusal itlog at kanin" without forcing the user into forms.
 
-HealthSync is developed as a capstone project in Application Development
-and Emerging Technologies to demonstrate the practical integration of
-mobile development, a RESTful backend, machine learning, and natural
-language processing in a single coherent health and wellness system.
+Personalization is the third gap. Most student-grade health applications show the same static tips to everyone. Machine learning (ML) makes it possible to tailor recommendations to actual behavior; even simple methods like k-means clustering can group a user's activity patterns and select advice that matches their real habits rather than a generic script (Arthur & Vassilvitskii, 2007).
 
-### 1.2 Objectives of the Study
+This project, HealthSync, brings these ideas together into a gamified mobile health and wellness application. It automatically records walks and jogs using the phone's GPS so users do not have to encode data manually. It wraps the experience in a reward system — experience points, seven levels, thirteen activity-based achievements, streaks, and daily and weekly tasks whose difficulty scales with the user's level. It adds a guided workout library, an NLP-powered meal log that understands Taglish input, hydration tracking, weather-based outdoor guidance, and personalized recommendations generated from the user's own activity history. The result aims to feel less like a monitoring form and more like a game where the prize is the user's own health — an approach aligned with what gamification literature suggests actually keeps people engaged (Hamari & Koivisto, 2015).
 
-#### General Objective
+### Objectives
 
-To design, develop, and evaluate a gamified mobile health and wellness
-application that tracks physical activity, analyzes user behavior through
-machine learning and natural language processing, and provides
-personalized, evidence-based recommendations while preserving user privacy.
+**General Objective**
 
-#### Specific Objectives
+The general objective of this study is to design and develop HealthSync, a gamified mobile health and wellness application that automatically tracks physical activity and delivers personalized guidance, in order to encourage users to exercise more consistently than they would with a conventional health-monitoring app.
 
-1. To implement a native mobile application capable of foreground GPS
-   tracking of walking and jogging activities, automatically capturing
-   duration, distance, pace, and route accuracy without manual data entry.
-2. To develop a secure RESTful backend using Laravel with token-based
-   authentication (Sanctum), user-scoped data ownership, input validation,
-   rate limiting, and additive database migrations.
-3. To implement machine-learning-driven personalization using k-means
-   clustering of user activities and least-squares weekly trend analysis,
-   producing explainable recommendations with honest insufficient-data
-   states.
-4. To implement a rule-based natural language processing pipeline —
-   normalization, tokenization, stop-word removal, keyword classification,
-   and entity extraction — that parses free-text meal descriptions in
-   English and Filipino into structured diet records.
-5. To provide personal wellness goals with daily and rolling seven-day
-   duration targets computed exclusively from recorded activities.
-6. To sustain user engagement through gamification: experience points,
-   levels, streaks, unlockable achievements with notification badges,
-   personal records, post-activity celebrations, native sharing, and an
-   opt-in privacy-aware leaderboard.
-7. To deliver supporting wellness features including hydration tracking,
-   health records management with CSV export, weather-aware activity
-   guidance, and a companion React web dashboard.
+**Specific Objectives**
 
-### 1.3 Scope and Limitations
+In support of the general objective, the study aimed to:
 
-**Scope.** The system comprises three integrated components: (a) an
-Android/iOS mobile application built with Expo and React Native; (b) a
-Laravel REST API backend backed by a MySQL database; and (c) a React web
-dashboard for profile, activities, goals, and records management. The
-mobile application performs foreground GPS tracking, displays live
-metrics, and consumes all backend services. The recommendation engine
-analyzes the user's own activity history; the NLP pipeline parses
-meal-description text into meal type, food items, and health tags.
+1. Implement automatic GPS-based tracking for walking and jogging, covering live metrics, pace computation, pause/resume/finish controls, route capture and rendering, and persistent activity history;
 
-**Limitations.** The system does not perform background GPS tracking,
-does not diagnose or prescribe — all guidance is general wellness advice,
-not medical advice. The recommendation engine requires a minimum of five
-recorded activities before producing personalized output and does not use
-external fitness datasets. The NLP parser is rule-based and lexicon-driven;
-it handles common Filipino and English food terms but does not perform
-open-vocabulary inference or calorie estimation. Leaderboards expose only
-first names and weekly active minutes to users who explicitly opt in.
-Push notifications require a native development build and are not
-available in the Expo Go sandbox.
+2. Design and implement a gamification system composed of XP, seven progressive levels, thirteen activity-based achievements, streak tracking, personal records, and daily and weekly tasks whose difficulty adapts to the user's level;
 
-### 1.4 Significance of the Study
+3. Provide a basic diet feature in which the user describes a meal in free text (Tagalog or English) and the system parses it into meal type, food items, and health tags through rule-based natural language processing;
 
-**For students and general users**, the application lowers the barrier to
-consistent physical activity through automatic tracking and an encouraging
-reward loop. **For privacy-conscious users**, health data remains
-user-scoped and private by default. **For researchers and faculty**, the
-project demonstrates that machine learning and natural language processing
-can be embedded responsibly in consumer applications with transparent,
-explainable behavior rather than opaque "AI" claims. **For future
-developers**, the modular service-oriented backend and typed mobile
-frontend provide an extensible foundation for additional sensors, health
-metrics, and social features.
+4. Generate personalized recommendations from saved activities using lightweight machine learning methods, specifically k-means clustering and linear trend analysis;
 
-### 1.5 Definition of Terms
+5. Include supporting wellness features — personal goals, hydration tracking, health records, a guided workout library, and weather-based guidance — while keeping the interface coherent;
 
-- **K-means clustering** — an unsupervised learning technique that groups
-  activities into workout-intensity profiles based on duration and
-  distance.
-- **Least-squares trend analysis** — a regression method estimating the
-  weekly direction of user performance metrics.
-- **NLP pipeline** — the sequence of normalization, tokenization,
-  stop-word removal, classification, and entity extraction applied to
-  meal text.
-- **Sanctum** — Laravel's lightweight API-token authentication layer.
-- **XP / Level** — experience points earned from recorded activity
-  minutes; levels unlock named tiers (Starter, Walker, Mover, Strider,
-  Pacer, Trailblazer, Champion).
-- **Streak** — the count of consecutive days with at least one recorded
-  activity.
-- **Personal record** — best values for longest activity, longest
-  distance, fastest reliable pace, and best streak.
-- **Expo Go** — the sandboxed Expo client used for development previews.
+6. Deliver the system as a real native mobile application built on Expo React Native, backed by a Laravel REST API with token-based authentication and MySQL persistence, together with a React web dashboard.
+
+### Scope and Limitations
+
+The scope of this study covers the design, implementation, and initial testing of HealthSync as a mobile-first system. The application includes user registration and login with token-based authentication, private profile management, and account deletion. Activity recording supports walking and jogging with live metrics while the application is in the foreground. Gamification covers XP, levels, streaks, achievements, personal records, and level-scaled daily and weekly tasks. Wellness features include personal goals with daily and weekly targets, hydration tracking in cups, health records, CSV export of activity history, a guided workout library with per-exercise timers and rest intervals, weather lookup for outdoor guidance, and an NLP meal parser that stores diet check-ins as health records. On the backend, the system consists of a Laravel REST API with Sanctum token authentication backed by MySQL, and a React web dashboard for desktop access.
+
+The study is bound by the following limitations. GPS tracking operates only while the application remains in the foreground, and location accuracy depends on the phone's hardware and the environment, so route capture is less reliable indoors. The meal parser is rule-based and limited to its known food vocabulary; it does not compute precise calorie or macronutrient values, and it is not intended as a clinical nutrition analyzer. Recommendations are generated only after the user has saved a few activities, since the clustering method needs actual data to personalize from. Consistent with guidance for consumer wellness applications, the system provides general wellness information only and does not offer medical advice, diagnosis, or clinical monitoring (U.S. FDA, 2019). Features considered but excluded from the current version include push notifications (which require a native development build outside the Expo Go sandbox used for testing), a social leaderboard, and an administrative web panel.
+
+### Definition of Terms
+
+For purposes of this study, the following terms are used as defined below:
+
+- **Activity** — a recorded walk or jog session stored with its duration, distance, and optional GPS route points.
+- **Achievement** — an unlockable milestone computed from the user's saved activities, such as the first jog or a total of ten kilometers.
+- **CSV export** — a comma-separated text file of the user's activity history, generated for external use.
+- **Gamification** — the use of game design elements (points, levels, badges, challenges) in a non-game context to motivate behavior (Deterding et al., 2011).
+- **GPS** — Global Positioning System; the phone's location service used to compute distance and capture route coordinates.
+- **Guided workout** — a preset exercise routine presented with per-exercise countdowns and rest periods.
+- **K-means clustering** — an unsupervised machine learning method that groups similar activity records to personalize recommendations.
+- **Level** — the user's rank (Starter, Walker, Mover, Strider, Pacer, Trailblazer, Champion) which also scales task difficulty.
+- **NLP** — natural language processing; the pipeline of normalization, tokenization, and keyword classification applied to free-text meal descriptions.
+- **Personal record** — the user's best single-activity values, such as longest distance or fastest pace.
+- **Route** — the ordered set of GPS coordinates captured during an activity and drawn as a polyline map.
+- **Streak** — the number of consecutive calendar days on which the user recorded at least one activity.
+- **Task** — a small daily or weekly objective (e.g., move for 15 minutes) that awards bonus XP when completed.
+- **XP (experience points)** — points earned from active minutes and completed tasks; accumulating XP raises the user's level.
 
 ---
 
-## Diagram Prompts (for Figma / AI tools)
+## REFERENCES
 
-**A. System Architecture Diagram**
-> Draw a three-tier client-server architecture diagram. Left: "Expo
-> React Native mobile app" with sub-boxes GPS tracker, meal log NLP UI,
-> goals, achievements. Center: HTTPS/REST arrow. Right: "Laravel API"
-> with services Auth (Sanctum), Activities, Goals, Recommendation Engine
-> (k-means + trend), NLP Meal Parser, Health Records, Leaderboard;
-> connected to a MySQL database. Also show Open-Meteo weather API as an
-> external service consumed directly by the mobile app.
-
-**B. Sitemap (mobile)**
-> Tree diagram: Root → Tabs: Home (hero, today summary, weather,
-> hydration, activities, goals, recommendations, leaderboard teaser) ·
-> Record (GPS timer, metrics, save/cancel, celebration card) · Progress
-> (history, weekly chart, personal records, goals list, leaderboard,
-> CSV share) · Achievements (unlocked/locked badges, share) · Profile
-> (details card, settings menu: edit profile, health records, log a
-> meal, privacy/leaderboard toggle, logout, delete account). Hidden
-> routes: goal-form, health-records, meal-log.
-
-**C. Wireframe prompts**
-> Mobile wireframe, Home screen: gradient hero with greeting, level,
-> XP bar, streak badge, theme toggle; Today summary card (activities,
-> distance, active time); weather card; hydration card with progress
-> bar and +250 ml button; recent activities list; goals section;
-> recommendations cards; tab bar with five icons and red badge dot on
-> Achievements.
-
-> Mobile wireframe, Record screen: gradient timer hero, live metric
-> tiles (distance, pace, duration), pause/resume/finish buttons,
-> post-save celebration overlay with XP earned, streak, new badges.
-
-**D. Data Flow (ML + NLP)**
-> Flowchart: Activity saved -> features (duration, distance, pace)
-> extracted -> k-means cluster assignment + weekly trend regression ->
-> recommendation cards with evidence strings. Parallel branch: meal text
-> -> normalize -> tokenize -> stop-word removal -> keyword classification
-> (Tagalog-English lexicon) -> items + health tags -> Diet check-in health
-> record.
+- Arthur, D., & Vassilvitskii, S. (2007). K-means++: The advantages of careful seeding. *Proceedings of the 18th Annual ACM-SIAM Symposium on Discrete Algorithms*, 1027–1035.
+- Department of Health. (2021). *National Objectives for Health, Philippines 2020–2025*. Manila: Department of Health.
+- Deterding, S., Dixon, D., Khaled, R., & Nacke, L. (2011). From game design elements to gamefulness: Defining "gamification". *Proceedings of the 15th International Academic MindTrek Conference*, 9–15.
+- Hamari, J., & Koivisto, J. (2015). "Working out for likes": An empirical study on social influence in exercise gamification. *Computers in Human Behavior, 50*, 333–347.
+- Hamari, J., Koivisto, J., & Sarsa, H. (2014). Does gamification work? — A literature review of empirical studies on gamification. *47th Hawaii International Conference on System Sciences*, 3025–3034.
+- Krebs, P., & Duncan, D. T. (2015). Health app use among US mobile phone owners: A national survey. *JMIR mHealth and uHealth, 3*(4), e101.
+- Lee, E. E., Tate, D. F., Sonsino, J., & Rous, M. M. (2019). Accuracy and comprehensiveness of apps for diet, physical activity, and weight-related behaviors. *Translational Behavioral Medicine, 9*(1), 174–181.
+- Strava, Inc. (2023). *Strava: Run, Ride, Hike* [Mobile application]. Retrieved from https://www.strava.com
+- U.S. Food and Drug Administration. (2019). *General wellness: Policy for low risk devices — Guidance for industry and Food and Drug Administration staff.* Silver Spring, MD: FDA.
+- World Health Organization. (2020). *WHO guidelines on physical activity and sedentary behaviour.* Geneva: World Health Organization.
