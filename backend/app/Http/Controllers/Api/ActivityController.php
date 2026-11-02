@@ -37,6 +37,7 @@ class ActivityController extends Controller
             'ended_at' => $endedAt,
             'duration_seconds' => $validated['duration_seconds'] ?? (int) $startedAt->diffInSeconds($endedAt),
             'distance_m' => $validated['distance_m'],
+            'route' => $validated['route'] ?? null,
         ]);
 
         return ActivityResource::make($activity->refresh())
