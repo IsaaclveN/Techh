@@ -163,15 +163,12 @@ class RecommendationService
             'type' => 'session_pattern',
             'title' => 'Your typical session',
             'body' => sprintf(
-                'Most of your recorded sessions are %s lasting about %d min and covering roughly %s km. Anchoring a goal near this pattern makes it easier to keep a consistent routine.',
-                $mode,
+                'Your sessions are usually ~%d min of %s covering about %s km. A goal near this fits your routine.',
                 max(1, $typicalMinutes),
+                $mode,
                 number_format($typicalKm, 1),
             ),
-            'evidence' => sprintf(
-                'Derived by clustering your %d saved activities on duration and distance.',
-                $activities->count(),
-            ),
+            'evidence' => sprintf('From your %d saved activities.', $activities->count()),
         ];
     }
 
@@ -189,37 +186,22 @@ class RecommendationService
         $slope = $weekly['slope'];
 
         if ($slope > 1) {
-            $body = sprintf(
-                'Your active minutes are trending upward, averaging about %d min per week recently. Keep the momentum with a slightly larger weekly target if it still feels comfortable.',
-                $average,
-            );
+            $body = sprintf('You\'re moving more lately — about %d min a week. Nice, keep it going.', $average);
         } elseif ($slope < -1) {
-            $body = sprintf(
-                'Your active minutes have been trending downward, averaging about %d min per week recently. A shorter, more regular session may be easier to sustain than occasional long ones.',
-                $average,
-            );
+            $body = sprintf('Activity dipped to ~%d min a week. Shorter, regular sessions might stick better.', $average);
         } else {
-            $body = sprintf(
-                'Your activity is steady at about %d min per week. Consistency is a strong base — a daily goal can help lock it in.',
-                $average,
-            );
+            $body = sprintf('Steady at ~%d min a week. A daily goal helps keep it that way.', $average);
         }
 
         if ($average < $referenceMinutes) {
-            $body .= sprintf(
-                ' For general wellness, adults are commonly encouraged to reach about %d min of moderate activity a week.',
-                $referenceMinutes,
-            );
+            $body .= sprintf(' Adults are advised ~%d min of moderate activity a week.', $referenceMinutes);
         }
 
         return [
             'type' => 'weekly_trend',
             'title' => 'Weekly activity trend',
             'body' => $body,
-            'evidence' => sprintf(
-                'Estimated by fitting a trend line to your last %d weeks of saved activities.',
-                $weekly['weeks'],
-            ),
+            'evidence' => sprintf('Trend over your last %d weeks.', $weekly['weeks']),
         ];
     }
 
@@ -241,15 +223,12 @@ class RecommendationService
             'type' => 'hydration',
             'title' => 'Hydrate after your session',
             'body' => sprintf(
-                'After a %s like your last %d-minute one, general guidance is to drink about %d ml of water over the next hour or two, more in hot weather. Sip gradually instead of drinking it all at once.',
-                $latest->activity_type,
+                'After your last %d-min %s, aim for ~%d ml of water over the next hour — more if it\'s hot.',
                 $sessionMinutes,
+                $latest->activity_type,
                 $suggestedMl,
             ),
-            'evidence' => sprintf(
-                'Based on the duration of your most recent saved activity (%d min). Common general guidance is roughly 500 ml per 30 min of moderate exercise.',
-                $sessionMinutes,
-            ),
+            'evidence' => 'Rough guide: ~500 ml per 30 min of exercise.',
         ];
     }
 
@@ -267,10 +246,10 @@ class RecommendationService
                 'type' => 'goal_setup',
                 'title' => 'Set a first goal',
                 'body' => sprintf(
-                    'You have no active goals yet. A daily target near your typical %d-minute session would match your current pattern.',
+                    'No goals yet. Try a daily target near your usual %d-minute session.',
                     $typicalMinutes,
                 ),
-                'evidence' => 'Based on your session-pattern analysis and your current goals.',
+                'evidence' => 'Based on your typical session.',
                 'meta' => ['suggested_minutes' => $typicalMinutes],
             ];
         }
@@ -284,19 +263,19 @@ class RecommendationService
                 'type' => 'goal_alignment',
                 'title' => 'Goal may be ambitious',
                 'body' => sprintf(
-                    'Your smallest daily goal is about %d min while your typical session is about %d min. A goal closer to your current routine may be easier to sustain and can always be raised later.',
+                    'Your daily goal (~%d min) is way above your usual session (~%d min). Starting smaller sticks better.',
                     (int) round($smallestDailyTarget / 60),
                     $typicalMinutes,
                 ),
-                'evidence' => 'Based on your session-pattern analysis and your active goals.',
+                'evidence' => 'Comparing your goal to your typical session.',
             ];
         }
 
         return [
             'type' => 'goal_alignment',
             'title' => 'Goals look aligned',
-            'body' => 'Your active goals are within reach of your current session pattern. Keep recording sessions to watch your progress.',
-            'evidence' => 'Based on your session-pattern analysis and your active goals.',
+            'body' => 'Your goals fit your current pace. Keep recording to stay on track.',
+            'evidence' => 'Compared against your typical session.',
         ];
     }
 
@@ -309,11 +288,11 @@ class RecommendationService
             'type' => 'onboarding',
             'title' => 'Keep recording',
             'body' => sprintf(
-                'Personalized recommendations need at least %d saved activities; you have %d so far. Record walks or jogs and check back — general guidance for now: aim for regular, comfortable sessions rather than occasional intense ones.',
+                'Record %d activities to unlock personal tips — you have %d so far. For now, regular easy sessions beat rare intense ones.',
                 $minActivities,
                 $count,
             ),
-            'evidence' => 'General wellness guidance, not yet personalized to your data.',
+            'evidence' => 'General wellness guidance — not personalized yet.',
         ];
     }
 }

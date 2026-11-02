@@ -75,8 +75,7 @@ export function WeatherCard() {
           <View style={{ flex: 1 }}>
             <AppText variant="subtitle">Weather unavailable</AppText>
             <AppText muted variant="caption">
-              Enable location and check your connection to see walk-friendly
-              conditions.
+              Turn on location and check your connection.
             </AppText>
           </View>
         </View>

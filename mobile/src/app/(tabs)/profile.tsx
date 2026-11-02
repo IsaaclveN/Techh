@@ -473,8 +473,8 @@ export default function ProfileScreen() {
           <Card style={styles.modalCard}>
             <AppText variant="subtitle">Delete account?</AppText>
             <AppText muted>
-              This permanently deletes your account, health records, and saved
-              activities. Enter your password to confirm.
+              This permanently deletes your account and all saved data. Enter
+              your password to confirm.
             </AppText>
             {deleteError ? <InlineMessage message={deleteError} /> : null}
             <PasswordField

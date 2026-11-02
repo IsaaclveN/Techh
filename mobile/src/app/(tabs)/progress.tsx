@@ -239,7 +239,7 @@ export default function ProgressScreen() {
               <Card>
                 <EmptyState
                   actionTitle="Create a goal"
-                  description="Set a daily or weekly active-minutes target for your walks and jogs."
+                  description="Set a daily or weekly active-minutes target."
                   icon="flag-checkered"
                   onAction={() => openGoalForm()}
                   title="No goals yet"

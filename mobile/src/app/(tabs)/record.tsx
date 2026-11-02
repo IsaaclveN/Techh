@@ -343,7 +343,7 @@ export default function RecordScreen() {
     }
 
     if (distance < 1) {
-      setMessage('Not enough reliable GPS distance to save yet. Continue recording or cancel.');
+      setMessage('Move a bit more, then try again.');
       return;
     }
 
@@ -524,7 +524,7 @@ export default function RecordScreen() {
           </View>
           {averagePace === null ? (
             <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
-              Pace appears after ~30 m of reliable GPS distance.
+              Pace shows once you've moved ~30 m.
             </AppText>
           ) : null}
         </GradientCard>
@@ -532,8 +532,7 @@ export default function RecordScreen() {
         <Card style={styles.readyCard}>
           <AppText variant="subtitle">Ready when you are</AppText>
           <AppText muted>
-            Choose walking or jogging, then press Start. HealthSync asks for
-            location access only when you start recording.
+            Pick a mode and tap Start. GPS is only used while recording.
           </AppText>
         </Card>
       )}
@@ -637,10 +636,8 @@ export default function RecordScreen() {
           ) : null}
           {savedActivity ? (
             <AppText muted variant="caption">
-              Hydration tip: after a {Math.max(1, Math.round(savedActivity.duration_seconds / 60))}-minute{' '}
-              {savedActivity.activity_type}, general guidance is to sip about{' '}
-              {Math.ceil(Math.max(1, Math.round(savedActivity.duration_seconds / 60)) / 30) * 500} ml of
-              water over the next hour.
+              Drink ~{Math.ceil(Math.max(1, Math.round(savedActivity.duration_seconds / 60)) / 30) * 500} ml
+              of water over the next hour.
             </AppText>
           ) : null}
           <AppButton onPress={discardActivity} title="Record another" variant="secondary" />
@@ -695,7 +692,7 @@ export default function RecordScreen() {
             <View style={{ gap: 6 }}>
               <AppText variant="subtitle">Discard this activity?</AppText>
               <AppText muted>
-                The recorded duration, distance, and route will not be saved.
+                Your time, distance, and route won't be saved.
               </AppText>
             </View>
             <View style={styles.modalActions}>

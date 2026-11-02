@@ -468,7 +468,7 @@ export default function HomeScreen() {
               <Card>
                 <EmptyState
                   actionTitle="Create a goal"
-                  description="Set a daily or weekly active-minutes target for your walks and jogs."
+                  description="Set a daily or weekly active-minutes target."
                   icon="flag-checkered"
                   onAction={() => openGoalForm()}
                   title="No active goals"
