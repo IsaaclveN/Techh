@@ -30,7 +30,7 @@ export const ShareCard = forwardRef<ComponentRef<typeof View>, ShareCardProps>(f
         </View>
 
         {activity.route && activity.route.length >= 2 ? (
-          <RouteMap height={170} points={activity.route} />
+          <RouteMap backgroundColor="#1a323b" height={170} points={activity.route} strokeColor="#38c6d9" />
         ) : null}
 
         <AppText style={styles.distance}>{formatDistance(activity.distance_m)}</AppText>

@@ -9,11 +9,15 @@ export type RoutePoint = {
 };
 
 export function RouteMap({
+  backgroundColor,
   height = 140,
   points,
+  strokeColor,
 }: {
+  backgroundColor?: string;
   height?: number;
   points: RoutePoint[];
+  strokeColor?: string;
 }) {
   const theme = useTheme();
 
@@ -46,13 +50,13 @@ export function RouteMap({
   return (
     <View
       accessibilityLabel={`Route with ${points.length} GPS points`}
-      style={[styles.frame, { backgroundColor: theme.colors.surfaceMuted, height }]}
+      style={[styles.frame, { backgroundColor: backgroundColor ?? theme.colors.surfaceMuted, height }]}
     >
       <Svg height="100%" viewBox={`0 0 ${w} ${h}`} width="100%">
         <Polyline
           fill="none"
           points={polylinePoints}
-          stroke={theme.colors.primaryText}
+          stroke={strokeColor ?? theme.colors.primaryText}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth={4}
