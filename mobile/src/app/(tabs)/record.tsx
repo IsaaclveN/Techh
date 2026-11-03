@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AppState, Modal, Share, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
@@ -34,6 +34,8 @@ import { formatAveragePace, formatDistance, formatDuration } from '@/activities/
 import { computeCelebration, type Celebration } from '@/activities/achievements';
 import { buildActivityShareText } from '@/activities/share';
 import { CelebrationCard } from '@/components/CelebrationCard';
+import { ShareCard } from '@/components/ShareCard';
+import { captureRef } from 'react-native-view-shot';
 import { GradientCard } from '@/components/GradientCard';
 import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
@@ -100,6 +102,7 @@ export default function RecordScreen() {
   const clockRef = useRef<RecordingClock | null>(null);
   const trackerRef = useRef<GpsTracker>(createGpsTracker());
   const routeRef = useRef<{ latitude: number; longitude: number }[]>([]);
+  const shareCardRef = useRef<ComponentRef<typeof View>>(null);
   const startedAtRef = useRef<string | null>(null);
   const locationSubscriptionRef = useRef<Location.LocationSubscription | null>(null);
   const startLockRef = useRef(false);
@@ -524,7 +527,7 @@ export default function RecordScreen() {
           </View>
           {averagePace === null ? (
             <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
-              Pace shows once you've moved ~30 m.
+              Pace shows once you&rsquo;ve moved ~30 m.
             </AppText>
           ) : null}
         </GradientCard>
@@ -645,11 +648,26 @@ export default function RecordScreen() {
             <AppButton
               icon="share-variant-outline"
               onPress={() => {
-                void Share.share({ message: buildActivityShareText(savedActivity) }).catch(() => undefined);
+                void (async () => {
+                  const uri = shareCardRef.current
+                    ? await captureRef(shareCardRef, { format: 'png', quality: 0.9 }).catch(() => null)
+                    : null;
+
+                  if (uri) {
+                    void Share.share({ url: uri }).catch(() => undefined);
+                  } else {
+                    void Share.share({ message: buildActivityShareText(savedActivity) }).catch(() => undefined);
+                  }
+                })();
               }}
               title="Share your result"
               variant="secondary"
             />
+          ) : null}
+          {savedActivity ? (
+            <View style={{ left: -9999, position: 'absolute', top: 0 }}>
+              <ShareCard ref={shareCardRef} activity={savedActivity} />
+            </View>
           ) : null}
           <AppButton
             onPress={() => router.push('/(tabs)/progress')}
@@ -692,7 +710,7 @@ export default function RecordScreen() {
             <View style={{ gap: 6 }}>
               <AppText variant="subtitle">Discard this activity?</AppText>
               <AppText muted>
-                Your time, distance, and route won't be saved.
+                Your time, distance, and route won&rsquo;t be saved.
               </AppText>
             </View>
             <View style={styles.modalActions}>
