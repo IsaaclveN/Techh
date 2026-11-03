@@ -235,7 +235,7 @@ class MobileAuthenticationTest extends TestCase
 
     public function test_mobile_register_is_rate_limited(): void
     {
-        for ($attempt = 0; $attempt < 3; $attempt++) {
+        for ($attempt = 0; $attempt < 10; $attempt++) {
             $this->postJson('/api/mobile/register', array_merge([
                 'name' => 'Mobile User',
                 'email' => "mobile{$attempt}@example.test",

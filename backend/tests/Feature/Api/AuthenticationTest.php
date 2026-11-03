@@ -269,7 +269,7 @@ class AuthenticationTest extends TestCase
 
     public function test_registration_is_rate_limited(): void
     {
-        for ($attempt = 0; $attempt < 3; $attempt++) {
+        for ($attempt = 0; $attempt < 10; $attempt++) {
             $this->fromFrontend()->postJson('/api/register', [
                 'name' => 'HealthSync User',
                 'email' => "healthsync{$attempt}@example.test",

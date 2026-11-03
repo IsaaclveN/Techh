@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
             $email = Str::lower((string) $request->input('email'));
 
             return [
-                Limit::perMinute(5)->by('auth-login-ip:'.$ip),
+                Limit::perMinute(15)->by('auth-login-ip:'.$ip),
                 Limit::perMinute(5)->by(
                     'auth-login-account:'.$ip.':'.hash('sha256', $email),
                 ),
@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('auth-register', function (Request $request): Limit {
-            return Limit::perMinute(3)->by('auth-register-ip:'.(string) $request->ip());
+            return Limit::perMinute(10)->by('auth-register-ip:'.(string) $request->ip());
         });
     }
 }
