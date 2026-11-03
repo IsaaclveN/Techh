@@ -36,6 +36,7 @@ import { buildActivityShareText } from '@/activities/share';
 import { CelebrationCard } from '@/components/CelebrationCard';
 import { ShareCard } from '@/components/ShareCard';
 import { captureRef } from 'react-native-view-shot';
+import * as MediaLibrary from 'expo-media-library';
 import { GradientCard } from '@/components/GradientCard';
 import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
@@ -661,6 +662,33 @@ export default function RecordScreen() {
                 })();
               }}
               title="Share your result"
+              variant="secondary"
+            />
+          ) : null}
+          {savedActivity ? (
+            <AppButton
+              icon="download-outline"
+              onPress={() => {
+                void (async () => {
+                  if (!shareCardRef.current) {
+                    return;
+                  }
+                  const uri = await captureRef(shareCardRef, { format: 'png', quality: 0.9 }).catch(() => null);
+                  if (!uri) {
+                    setMessage('Could not capture the card image.');
+                    return;
+                  }
+                  const permission = await MediaLibrary.requestPermissionsAsync();
+                  if (!permission.granted) {
+                    setMessage('Allow photo access to save the card image.');
+                    return;
+                  }
+                  await MediaLibrary.createAssetAsync(uri)
+                    .then(() => setMessage('Card saved to your gallery.'))
+                    .catch(() => setMessage('Save failed — try again.'));
+                })();
+              }}
+              title="Save card image"
               variant="secondary"
             />
           ) : null}
