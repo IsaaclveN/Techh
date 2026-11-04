@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
@@ -16,6 +16,7 @@ import type {
 import { computeLevelProgress, computeStreaks } from '@/activities/achievements';
 import { computeDailyTasks, computeWeeklyTasks, taskBonusXp, type Task } from '@/activities/tasks';
 import { buildWaterPayload, DAILY_WATER_TARGET_ML, totalWaterTodayMl } from '@/health/hydration';
+import { syncWorkoutReminder } from '@/notifications/reminders';
 import { formatMinutes } from '@/activities/dateLabels';
 import { formatDistance } from '@/activities/format';
 import {
@@ -184,6 +185,19 @@ export default function HomeScreen() {
   );
 
   const activities = activitiesQuery.data;
+
+  useEffect(() => {
+    if (!activities) {
+      return;
+    }
+
+    const today = new Date().toDateString();
+    const hasActivityToday = activities.some(
+      (activity) => new Date(activity.started_at).toDateString() === today,
+    );
+
+    void syncWorkoutReminder(hasActivityToday).catch(() => undefined);
+  }, [activities]);
 
 
 

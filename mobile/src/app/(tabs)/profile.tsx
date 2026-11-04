@@ -1,8 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState, type ComponentProps } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState, type ComponentProps } from 'react';
+import { Modal, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { api } from '@/api/client';
 import {
@@ -15,6 +15,7 @@ import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { ErrorState } from '@/components/ErrorState';
+import { isReminderEnabled, setReminderEnabled } from '@/notifications/reminders';
 import { InlineMessage } from '@/components/InlineMessage';
 import { DatePickerField } from '@/components/DatePickerField';
 import { LoadingScreen } from '@/components/LoadingScreen';
@@ -148,6 +149,11 @@ export default function ProfileScreen() {
   const [deletePasswordError, setDeletePasswordError] = useState<string>();
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [reminderEnabled, setReminderEnabledState] = useState(false);
+
+  useEffect(() => {
+    void isReminderEnabled().then(setReminderEnabledState).catch(() => undefined);
+  }, []);
 
   const profileQuery = useQuery({
     queryKey: ['mobileProfile'],
@@ -422,6 +428,30 @@ export default function ProfileScreen() {
                 label="Log a meal"
                 onPress={() => router.push({ pathname: '/meal-log' } as never)}
               />
+              <MenuDivider />
+              <View style={styles.reminderRow}>
+                <MaterialCommunityIcons
+                  color={theme.colors.primaryText}
+                  name="bell-ring-outline"
+                  size={22}
+                />
+                <View style={styles.reminderLabel}>
+                  <AppText variant="label">Workout reminders</AppText>
+                  <AppText muted variant="caption">
+                    Nudge at 6 PM when you have not moved that day.
+                  </AppText>
+                </View>
+                <Switch
+                  accessibilityLabel="Workout reminders"
+                  onValueChange={(value) => {
+                    void (async () => {
+                      const saved = await setReminderEnabled(value);
+                      setReminderEnabledState(saved);
+                    })();
+                  }}
+                  value={reminderEnabled}
+                />
+              </View>
             </Card>
           </View>
         </>
@@ -553,6 +583,16 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   privacyText: {
+    flex: 1,
+    gap: 2,
+  },
+  reminderRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    paddingVertical: 4,
+  },
+  reminderLabel: {
     flex: 1,
     gap: 2,
   },
