@@ -36,7 +36,7 @@ import { buildActivityShareText } from '@/activities/share';
 import { CelebrationCard } from '@/components/CelebrationCard';
 import { ShareCard } from '@/components/ShareCard';
 import { captureRef } from 'react-native-view-shot';
-import * as MediaLibrary from 'expo-media-library';
+import { createAssetAsync, requestPermissionsAsync } from 'expo-media-library';
 import { GradientCard } from '@/components/GradientCard';
 import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
@@ -678,12 +678,12 @@ export default function RecordScreen() {
                     setMessage('Could not capture the card image.');
                     return;
                   }
-                  const permission = await MediaLibrary.requestPermissionsAsync();
+                  const permission = await requestPermissionsAsync();
                   if (!permission.granted) {
                     setMessage('Allow photo access to save the card image.');
                     return;
                   }
-                  await MediaLibrary.createAssetAsync(uri)
+                  await createAssetAsync(uri)
                     .then(() => setMessage('Card saved to your gallery.'))
                     .catch(() => setMessage('Save failed — try again.'));
                 })();

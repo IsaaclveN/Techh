@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ActivityController;
+use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DietController;
 use App\Http\Controllers\Api\GoalController;
@@ -35,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('goals', GoalController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/recommendations', [RecommendationController::class, 'index']);
     Route::post('/diet/parse', [DietController::class, 'parse']);
+    Route::post('/assistant/message', [AssistantController::class, 'message']);
 });
 
 Route::prefix('mobile')->group(function () {

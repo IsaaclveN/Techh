@@ -256,6 +256,12 @@ export default function HomeScreen() {
         title="Guided workout"
         variant="ghost"
       />
+      <AppButton
+        icon="chat-processing-outline"
+        onPress={() => router.push('/assistant' as never)}
+        title="Ask HealthSync"
+        variant="ghost"
+      />
 
       {activitiesQuery.isPending ? (
         <Card>
