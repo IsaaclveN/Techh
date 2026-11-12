@@ -1,0 +1,22 @@
+{
+  "terminal.integrated.profiles.windows": {
+    "Backend": {
+      "path": "cmd.exe",
+      "args": [
+        "/k",
+        "cd /d C:\\laragon\\www\\HealthSync\\backend && php artisan serve --host=0.0.0.0 --port=8000"
+      ],
+      "color": "terminal.ansiRed",
+      "icon": "server"
+    },
+    "Frontend": {
+      "path": "cmd.exe",
+      "args": [
+        "/k",
+        "cd /d C:\\laragon\\www\\HealthSync\\mobile && npx expo start -c"
+      ],
+      "color": "terminal.ansiBlue",
+      "icon": "device-mobile"
+    }
+  }
+}

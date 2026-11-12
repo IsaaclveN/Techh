@@ -9,7 +9,13 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
-import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  Image,
+  StyleSheet,
+  View,
+} from 'react-native';
 import ViewShot, {
   captureRef,
   releaseCapture,
@@ -19,11 +25,13 @@ import ViewShot, {
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 const THEME_PREFERENCE_KEY = 'healthsync.theme.preference';
-const TRANSITION_DURATION_MS = 450;
+const FADE_DURATION_MS = 1100;
+
+type TapOrigin = { x: number; y: number };
 
 type ThemePreferenceContextValue = {
   preference: ThemePreference;
-  setPreference: (preference: ThemePreference) => void;
+  setPreference: (preference: ThemePreference, origin?: TapOrigin) => void;
 };
 
 export const ThemePreferenceContext =
@@ -55,31 +63,29 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  const applyPreference = useCallback(
-    (nextPreference: ThemePreference) => {
-      setPreferenceState(nextPreference);
-      SecureStore.setItemAsync(THEME_PREFERENCE_KEY, nextPreference).catch(
-        () => undefined,
-      );
-    },
-    [],
-  );
+  const applyPreference = useCallback((nextPreference: ThemePreference) => {
+    setPreferenceState(nextPreference);
+    SecureStore.setItemAsync(THEME_PREFERENCE_KEY, nextPreference).catch(
+      () => undefined,
+    );
+  }, []);
 
   const setPreference = useCallback(
     (nextPreference: ThemePreference) => {
       captureRef(shotRef, { format: 'jpg', quality: 0.7 })
-        .then((uri) => {
-          setSnapshot(uri);
-          fade.setValue(1);
+        .then((oldUri) => {
           applyPreference(nextPreference);
+          setSnapshot(oldUri);
+          fade.setValue(1);
+
           Animated.timing(fade, {
             toValue: 0,
-            duration: TRANSITION_DURATION_MS,
-            easing: Easing.out(Easing.quad),
+            duration: FADE_DURATION_MS,
+            easing: Easing.bezier(0.4, 0, 0.2, 1),
             useNativeDriver: true,
           }).start(() => {
             setSnapshot(null);
-            releaseCapture(uri);
+            releaseCapture(oldUri);
           });
         })
         .catch(() => applyPreference(nextPreference));

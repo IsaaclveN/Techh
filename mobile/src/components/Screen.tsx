@@ -17,7 +17,7 @@ type ScreenProps = PropsWithChildren<{
   onRefresh?: () => void;
 }>;
 
-const AUTO_SCROLL_PX_PER_SECOND = 26;
+const AUTO_SCROLL_PX_PER_SECOND = 48;
 const TOUCH_PAUSE_MS = 5000;
 const BOTTOM_DWELL_MS = 2500;
 const REWIND_MS = 1600;
