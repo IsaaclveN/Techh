@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { createQueryClient } from '@/api/queryClient';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { IntroSplash } from '@/components/IntroSplash';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { useTheme } from '@/theme/useTheme';
@@ -47,6 +48,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <RootNavigator />
+          <IntroSplash />
         </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>

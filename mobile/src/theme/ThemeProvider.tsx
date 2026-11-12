@@ -5,13 +5,21 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
+import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
+import ViewShot, {
+  captureRef,
+  releaseCapture,
+  type ViewShotRef,
+} from 'react-native-view-shot';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 const THEME_PREFERENCE_KEY = 'healthsync.theme.preference';
+const TRANSITION_DURATION_MS = 450;
 
 type ThemePreferenceContextValue = {
   preference: ThemePreference;
@@ -27,6 +35,9 @@ function isThemePreference(value: string | null): value is ThemePreference {
 
 export function ThemeProvider({ children }: PropsWithChildren) {
   const [preference, setPreferenceState] = useState<ThemePreference>('system');
+  const [snapshot, setSnapshot] = useState<string | null>(null);
+  const shotRef = useRef<ViewShotRef>(null);
+  const fade = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     let isActive = true;
@@ -44,12 +55,37 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  const setPreference = useCallback((nextPreference: ThemePreference) => {
-    setPreferenceState(nextPreference);
-    SecureStore.setItemAsync(THEME_PREFERENCE_KEY, nextPreference).catch(
-      () => undefined,
-    );
-  }, []);
+  const applyPreference = useCallback(
+    (nextPreference: ThemePreference) => {
+      setPreferenceState(nextPreference);
+      SecureStore.setItemAsync(THEME_PREFERENCE_KEY, nextPreference).catch(
+        () => undefined,
+      );
+    },
+    [],
+  );
+
+  const setPreference = useCallback(
+    (nextPreference: ThemePreference) => {
+      captureRef(shotRef, { format: 'jpg', quality: 0.7 })
+        .then((uri) => {
+          setSnapshot(uri);
+          fade.setValue(1);
+          applyPreference(nextPreference);
+          Animated.timing(fade, {
+            toValue: 0,
+            duration: TRANSITION_DURATION_MS,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+          }).start(() => {
+            setSnapshot(null);
+            releaseCapture(uri);
+          });
+        })
+        .catch(() => applyPreference(nextPreference));
+    },
+    [applyPreference, fade],
+  );
 
   const value = useMemo(
     () => ({ preference, setPreference }),
@@ -58,7 +94,23 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   return (
     <ThemePreferenceContext.Provider value={value}>
-      {children}
+      <View style={styles.container}>
+        <ViewShot ref={shotRef} style={styles.container}>
+          {children}
+        </ViewShot>
+        {snapshot ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { opacity: fade }]}
+          >
+            <Image
+              source={{ uri: snapshot }}
+              style={StyleSheet.absoluteFill}
+              resizeMode="cover"
+            />
+          </Animated.View>
+        ) : null}
+      </View>
     </ThemePreferenceContext.Provider>
   );
 }
@@ -72,3 +124,9 @@ export function useThemePreference(): ThemePreferenceContextValue {
 
   return context;
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+});

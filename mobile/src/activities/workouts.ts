@@ -78,7 +78,7 @@ export const ROUTINES: WorkoutRoutine[] = [
     ],
   },
   {
-    icon: 'core',
+    icon: 'yoga',
     id: 'core-basics',
     level: 'Hard',
     restSeconds: 20,

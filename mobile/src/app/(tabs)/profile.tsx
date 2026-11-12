@@ -2,7 +2,10 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { Modal, Pressable, StyleSheet, Switch, View } from 'react-native';
+import DateTimePicker, {
+  DateTimePickerAndroid,
+} from '@react-native-community/datetimepicker';
+import { Modal, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { api } from '@/api/client';
 import {
@@ -15,7 +18,13 @@ import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { ErrorState } from '@/components/ErrorState';
-import { isReminderEnabled, setReminderEnabled } from '@/notifications/reminders';
+import {
+  getReminderTime,
+  isReminderEnabled,
+  setReminderEnabled,
+  setReminderTime,
+  type ReminderTime,
+} from '@/notifications/reminders';
 import { InlineMessage } from '@/components/InlineMessage';
 import { DatePickerField } from '@/components/DatePickerField';
 import { LoadingScreen } from '@/components/LoadingScreen';
@@ -129,6 +138,20 @@ function MenuDivider() {
   return <View style={[styles.menuDivider, { backgroundColor: theme.colors.border }]} />;
 }
 
+function reminderTimeToDate(time: ReminderTime): Date {
+  const date = new Date();
+  date.setHours(time.hour, time.minute, 0, 0);
+
+  return date;
+}
+
+function formatReminderTime(time: ReminderTime): string {
+  const period = time.hour >= 12 ? 'PM' : 'AM';
+  const hour12 = time.hour % 12 === 0 ? 12 : time.hour % 12;
+
+  return `${hour12}:${String(time.minute).padStart(2, '0')} ${period}`;
+}
+
 export default function ProfileScreen() {
   const queryClient = useQueryClient();
   const { deleteAccount, signOut, token, updateUser } = useAuth();
@@ -150,10 +173,42 @@ export default function ProfileScreen() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [reminderEnabled, setReminderEnabledState] = useState(false);
+  const [reminderTime, setReminderTimeState] = useState<ReminderTime>({
+    hour: 18,
+    minute: 0,
+  });
+  const [timePickerVisible, setTimePickerVisible] = useState(false);
+  const [iosTime, setIosTime] = useState(() => reminderTimeToDate(reminderTime));
 
   useEffect(() => {
     void isReminderEnabled().then(setReminderEnabledState).catch(() => undefined);
+    void getReminderTime().then(setReminderTimeState).catch(() => undefined);
   }, []);
+
+  function openReminderTimePicker() {
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open({
+        value: reminderTimeToDate(reminderTime),
+        mode: 'time',
+        onValueChange: (_event, date) => {
+          if (date) {
+            saveReminderTime({ hour: date.getHours(), minute: date.getMinutes() });
+          }
+        },
+      });
+
+      return;
+    }
+
+    setIosTime(reminderTimeToDate(reminderTime));
+    setTimePickerVisible(true);
+  }
+
+  function saveReminderTime(time: ReminderTime) {
+    setReminderTimeState(time);
+    setTimePickerVisible(false);
+    void setReminderTime(time).catch(() => undefined);
+  }
 
   const profileQuery = useQuery({
     queryKey: ['mobileProfile'],
@@ -438,7 +493,7 @@ export default function ProfileScreen() {
                 <View style={styles.reminderLabel}>
                   <AppText variant="label">Workout reminders</AppText>
                   <AppText muted variant="caption">
-                    Nudge at 6 PM when you have not moved that day.
+                    Daily nudge when you have not moved that day.
                   </AppText>
                 </View>
                 <Switch
@@ -452,6 +507,12 @@ export default function ProfileScreen() {
                   value={reminderEnabled}
                 />
               </View>
+              <MenuDivider />
+              <MenuRow
+                icon="clock-outline"
+                label={`Reminder time — ${formatReminderTime(reminderTime)}`}
+                onPress={openReminderTimePicker}
+              />
             </Card>
           </View>
         </>
@@ -490,6 +551,44 @@ export default function ProfileScreen() {
           />
         </Card>
       </View>
+
+      {Platform.OS === 'ios' ? (
+        <Modal
+          animationType="fade"
+          onRequestClose={() => setTimePickerVisible(false)}
+          transparent
+          visible={timePickerVisible}
+        >
+          <View
+            style={[styles.modalBackdrop, { backgroundColor: theme.colors.overlay }]}
+          >
+            <Card style={styles.modalCard}>
+              <AppText variant="subtitle">Reminder time</AppText>
+              <DateTimePicker
+                display="spinner"
+                mode="time"
+                onValueChange={(_event, date) => {
+                  if (date) {
+                    setIosTime(date);
+                  }
+                }}
+                value={iosTime}
+              />
+              <AppButton
+                onPress={() =>
+                  saveReminderTime({ hour: iosTime.getHours(), minute: iosTime.getMinutes() })
+                }
+                title="Done"
+              />
+              <AppButton
+                onPress={() => setTimePickerVisible(false)}
+                title="Cancel"
+                variant="secondary"
+              />
+            </Card>
+          </View>
+        </Modal>
+      ) : null}
 
       <Modal
         animationType="fade"

@@ -222,7 +222,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <Screen onRefresh={refresh} refreshing={activitiesQuery.isRefetching}>
+    <Screen autoScroll onRefresh={refresh} refreshing={activitiesQuery.isRefetching}>
       <HomeHero
         level={
           activities

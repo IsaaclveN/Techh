@@ -14,6 +14,7 @@ import { Card } from '@/components/Card';
 import { InlineMessage } from '@/components/InlineMessage';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { ExerciseDemo } from '@/components/ExerciseDemo';
 import { SectionHeader } from '@/components/SectionHeader';
 import { StatusPill } from '@/components/StatusPill';
 import { useTheme } from '@/theme/useTheme';
@@ -250,6 +251,11 @@ export default function WorkoutScreen() {
           label={phase === 'rest' ? 'Rest' : 'Exercise'}
           tone={phase === 'rest' ? 'neutral' : 'success'}
         />
+        <ExerciseDemo
+          color={theme.colors.primaryText}
+          lineColor={theme.colors.muted}
+          name={phase === 'rest' ? 'rest and breathe' : step?.name ?? ''}
+        />
         <AppText
           style={[
             styles.countdown,
@@ -292,10 +298,7 @@ export default function WorkoutScreen() {
         <View style={{ flex: 1 }}>
           <AppButton
             icon="skip-next-outline"
-            onPress={() => {
-              setSecondsLeft(0);
-              clearTimer();
-            }}
+            onPress={() => advanceRef.current()}
             title="Skip"
             variant="secondary"
           />
@@ -331,7 +334,15 @@ export default function WorkoutScreen() {
 
 const styles = StyleSheet.create({
   controls: { flexDirection: 'row', gap: 8 },
-  countdown: { fontSize: 64, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  countdown: {
+    fontSize: 64,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800',
+    includeFontPadding: false,
+    lineHeight: 76,
+    paddingVertical: 4,
+    textAlign: 'center',
+  },
   doneCard: { alignItems: 'center', gap: 12 },
   doneIcon: {
     alignItems: 'center',
