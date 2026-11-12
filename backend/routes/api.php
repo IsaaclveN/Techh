@@ -32,9 +32,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('health-records', HealthRecordController::class);
     Route::get('/activities', [ActivityController::class, 'index']);
     Route::get('/activities/export', [ActivityController::class, 'export']);
-    Route::post('/activities', [ActivityController::class, 'store']);
+    Route::post('/activities', [ActivityController::class, 'store'])
+        ->middleware('throttle:60,1');
     Route::apiResource('goals', GoalController::class)->only(['index', 'store', 'update', 'destroy']);
-    Route::get('/recommendations', [RecommendationController::class, 'index']);
+    Route::get('/recommendations', [RecommendationController::class, 'index'])
+        ->middleware('throttle:60,1');
     Route::post('/diet/parse', [DietController::class, 'parse']);
     Route::post('/assistant/message', [AssistantController::class, 'message']);
 });

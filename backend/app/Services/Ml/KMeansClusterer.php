@@ -256,9 +256,13 @@ class KMeansClusterer
      */
     private function meanSilhouette(array $points, array $assignments): float
     {
-        $clusterIndices = array_values(array_unique($assignments));
+        $members = [];
 
-        if (count($clusterIndices) < 2) {
+        foreach ($points as $index => $point) {
+            $members[$assignments[$index]][$index] = $point;
+        }
+
+        if (count($members) < 2) {
             return 0.0;
         }
 
@@ -267,36 +271,35 @@ class KMeansClusterer
 
         foreach ($points as $index => $point) {
             $ownCluster = $assignments[$index];
-            $ownMembers = array_filter(
-                $points,
-                static fn (array $candidate, int $candidateIndex): bool => $assignments[$candidateIndex] === $ownCluster && $candidateIndex !== $index,
-                ARRAY_FILTER_USE_BOTH,
-            );
+            $ownCount = count($members[$ownCluster]) - 1;
+            $cohesion = 0.0;
 
-            $cohesion = count($ownMembers) === 0 ? 0.0 : array_sum(array_map(
-                fn (array $other): float => $this->distance($point, $other),
-                $ownMembers,
-            )) / count($ownMembers);
+            if ($ownCount > 0) {
+                foreach ($members[$ownCluster] as $otherIndex => $other) {
+                    if ($otherIndex === $index) {
+                        continue;
+                    }
+
+                    $cohesion += $this->distance($point, $other);
+                }
+
+                $cohesion /= $ownCount;
+            }
 
             $separation = PHP_FLOAT_MAX;
 
-            foreach ($clusterIndices as $otherCluster) {
+            foreach ($members as $otherCluster => $otherMembers) {
                 if ($otherCluster === $ownCluster) {
                     continue;
                 }
 
-                $otherMembers = array_filter(
-                    $points,
-                    static fn (array $candidate, int $candidateIndex): bool => $assignments[$candidateIndex] === $otherCluster,
-                    ARRAY_FILTER_USE_BOTH,
-                );
+                $meanDistance = 0.0;
 
-                $meanDistance = array_sum(array_map(
-                    fn (array $other): float => $this->distance($point, $other),
-                    $otherMembers,
-                )) / count($otherMembers);
+                foreach ($otherMembers as $other) {
+                    $meanDistance += $this->distance($point, $other);
+                }
 
-                $separation = min($separation, $meanDistance);
+                $separation = min($separation, $meanDistance / count($otherMembers));
             }
 
             $denominator = max($cohesion, $separation);

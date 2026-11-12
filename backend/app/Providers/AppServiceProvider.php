@@ -32,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(5)->by(
                     'auth-login-account:'.$ip.':'.hash('sha256', $email),
                 ),
+                Limit::perMinute(10)->by('auth-login-email:'.hash('sha256', $email)),
+                Limit::perHour(50)->by('auth-login-email-hour:'.hash('sha256', $email)),
             ];
         });
 

@@ -40,8 +40,11 @@ class RecommendationService
     public function forUser(User $user): array
     {
         $activities = $user->activities()
-            ->orderBy('started_at')
-            ->get();
+            ->latest('started_at')
+            ->limit(500)
+            ->get()
+            ->sortBy('started_at')
+            ->values();
 
         $minActivities = (int) config('healthsync.recommendation.min_activities');
         $count = $activities->count();

@@ -18,7 +18,7 @@ class DemoUserSeeder extends Seeder
             ['email' => 'demo@healthsync.app'],
             [
                 'name' => 'Demo User',
-                'password' => Hash::make('Demo1234'),
+                'password' => Hash::make(env('DEMO_USER_PASSWORD', 'Demo1234')),
                 'birth_date' => '2003-05-12',
                 'height_cm' => 168,
                 'weight_kg' => 62,

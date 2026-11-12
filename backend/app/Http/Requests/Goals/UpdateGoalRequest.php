@@ -5,6 +5,7 @@ namespace App\Http\Requests\Goals;
 use App\Models\Goal;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -58,6 +59,33 @@ class UpdateGoalRequest extends FormRequest
         ];
     }
 
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($this->input('period') !== 'daily' || $this->has('target_value')) {
+                return;
+            }
+
+            $goal = $this->goalModel();
+
+            if ($goal && $goal->target_value > (int) config('healthsync.goal.max_daily_target_seconds')) {
+                $validator->errors()->add(
+                    'target_value',
+                    'The goal target exceeds the configured limit for its period.',
+                );
+            }
+        });
+    }
+
+    private function goalModel(): ?Goal
+    {
+        $goalId = $this->route('goal');
+
+        return is_string($goalId) || is_int($goalId)
+            ? $this->user()->goals()->find($goalId)
+            : null;
+    }
+
     private function effectivePeriod(): ?string
     {
         $period = $this->input('period');
@@ -66,10 +94,6 @@ class UpdateGoalRequest extends FormRequest
             return $period;
         }
 
-        $goalId = $this->route('goal');
-
-        return is_string($goalId) || is_int($goalId)
-            ? Goal::query()->find($goalId)?->period
-            : null;
+        return $this->goalModel()?->period;
     }
 }
