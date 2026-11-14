@@ -203,6 +203,7 @@ export default function HomeScreen() {
 
 
   const summary = activities ? summarizeActivities(activities, now) : null;
+  const hasAnyActivity = (activities?.length ?? 0) > 0;
   const currentLevel = activities ? computeLevelProgress(activities, now).level : 1;
   const recentActivities = activities?.slice(0, 3) ?? [];
   const activeGoals = goalsQuery.data?.filter((goal) => goal.is_active) ?? [];
@@ -285,6 +286,7 @@ export default function HomeScreen() {
           onRetry={() => void activitiesQuery.refetch()}
         />
       ) : summary ? (
+        hasAnyActivity ? (
         <>
           <View style={styles.section}>
             <SectionHeader title="Today" />
@@ -535,6 +537,17 @@ export default function HomeScreen() {
             )}
           </View>
         </>
+        ) : (
+          <Card>
+            <EmptyState
+              actionTitle="Start your first walk"
+              description="Your stats, tasks, goals, and history will fill in here as you get moving."
+              icon="run"
+              onAction={() => openRecorder('walking')}
+              title="Ready when you are"
+            />
+          </Card>
+        )
       ) : null}
 
       <View style={styles.section}>
