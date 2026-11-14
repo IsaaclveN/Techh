@@ -24,25 +24,25 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->fromFrontend()->postJson('/api/register', [
             'name' => 'HealthSync User',
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
         ]);
 
         $response->assertCreated()
             ->assertJsonPath('data.name', 'HealthSync User')
-            ->assertJsonPath('data.email', 'healthsync@example.test')
+            ->assertJsonPath('data.email', 'healthsync@gmail.com')
             ->assertJsonMissingPath('data.password')
             ->assertJsonMissingPath('data.remember_token');
 
-        $user = User::query()->where('email', 'healthsync@example.test')->firstOrFail();
+        $user = User::query()->where('email', 'healthsync@gmail.com')->firstOrFail();
 
         $this->assertTrue(Hash::check('Q7m#Kx2$vN9s', $user->password));
     }
 
     public function test_registration_validates_required_fields_password_strength_and_unique_email(): void
     {
-        User::factory()->create(['email' => 'existing@example.test']);
+        User::factory()->create(['email' => 'existing@gmail.com']);
 
         $this->fromFrontend()->postJson('/api/register', [
             'name' => '',
@@ -54,7 +54,7 @@ class AuthenticationTest extends TestCase
 
         $this->fromFrontend()->postJson('/api/register', [
             'name' => 'Duplicate User',
-            'email' => 'existing@example.test',
+            'email' => 'existing@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
         ])->assertUnprocessable()
@@ -65,19 +65,19 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'HealthSync User',
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $this->fromFrontend()->postJson('/api/login', [
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
         ])->assertOk()
             ->assertExactJson([
                 'data' => [
                     'id' => $user->id,
                     'name' => 'HealthSync User',
-                    'email' => 'healthsync@example.test',
+                    'email' => 'healthsync@gmail.com',
                 ],
             ]);
     }
@@ -85,7 +85,7 @@ class AuthenticationTest extends TestCase
     public function test_login_regenerates_the_session_id(): void
     {
         User::factory()->create([
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
         ]);
 
@@ -94,7 +94,7 @@ class AuthenticationTest extends TestCase
         $previousSessionId = $session->getId();
 
         $this->fromFrontend()->postJson('/api/login', [
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
         ])->assertOk();
 
@@ -104,12 +104,12 @@ class AuthenticationTest extends TestCase
     public function test_invalid_login_credentials_return_a_generic_unauthorized_response(): void
     {
         User::factory()->create([
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $this->fromFrontend()->postJson('/api/login', [
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
             'password' => 'Z4w!Pr8#Ln3t',
         ])->assertUnauthorized()
             ->assertExactJson([
@@ -131,7 +131,7 @@ class AuthenticationTest extends TestCase
 
         $user = User::factory()->create([
             'name' => 'HealthSync User',
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
         ]);
 
         $this->actingAs($user)
@@ -142,7 +142,7 @@ class AuthenticationTest extends TestCase
                 'data' => [
                     'id' => $user->id,
                     'name' => 'HealthSync User',
-                    'email' => 'healthsync@example.test',
+                    'email' => 'healthsync@gmail.com',
                 ],
             ]);
     }
@@ -151,7 +151,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'Old Name',
-            'email' => 'old@example.test',
+            'email' => 'old@gmail.com',
             'email_verified_at' => now(),
         ]);
 
@@ -159,21 +159,21 @@ class AuthenticationTest extends TestCase
             ->fromFrontend()
             ->patchJson('/api/user', [
                 'name' => 'Updated Name',
-                'email' => 'updated@example.test',
+                'email' => 'updated@gmail.com',
             ])
             ->assertOk()
             ->assertExactJson([
                 'data' => [
                     'id' => $user->id,
                     'name' => 'Updated Name',
-                    'email' => 'updated@example.test',
+                    'email' => 'updated@gmail.com',
                 ],
             ]);
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'name' => 'Updated Name',
-            'email' => 'updated@example.test',
+            'email' => 'updated@gmail.com',
             'email_verified_at' => null,
         ]);
     }
@@ -181,13 +181,13 @@ class AuthenticationTest extends TestCase
     public function test_profile_update_rejects_duplicate_email_and_invalid_fields(): void
     {
         $user = User::factory()->create();
-        User::factory()->create(['email' => 'existing@example.test']);
+        User::factory()->create(['email' => 'existing@gmail.com']);
 
         $this->actingAs($user)
             ->fromFrontend()
             ->patchJson('/api/user', [
                 'name' => '',
-                'email' => 'existing@example.test',
+                'email' => 'existing@gmail.com',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['name', 'email']);
@@ -198,7 +198,7 @@ class AuthenticationTest extends TestCase
         $this->fromFrontend()
             ->patchJson('/api/user', [
                 'name' => 'Updated Name',
-                'email' => 'updated@example.test',
+                'email' => 'updated@gmail.com',
             ])
             ->assertUnauthorized();
 
@@ -210,7 +210,7 @@ class AuthenticationTest extends TestCase
             ->patchJson('/api/user', [
                 'user_id' => $otherUser->id,
                 'name' => 'Updated Name',
-                'email' => 'updated@example.test',
+                'email' => 'updated@gmail.com',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['user_id']);
@@ -256,13 +256,13 @@ class AuthenticationTest extends TestCase
     {
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->fromFrontend()->postJson('/api/login', [
-                'email' => 'healthsync@example.test',
+                'email' => 'healthsync@gmail.com',
                 'password' => 'Z4w!Pr8#Ln3t',
             ])->assertUnauthorized();
         }
 
         $this->fromFrontend()->postJson('/api/login', [
-            'email' => 'healthsync@example.test',
+            'email' => 'healthsync@gmail.com',
             'password' => 'Z4w!Pr8#Ln3t',
         ])->assertTooManyRequests();
     }
@@ -271,16 +271,16 @@ class AuthenticationTest extends TestCase
     {
         for ($attempt = 0; $attempt < 10; $attempt++) {
             $this->fromFrontend()->postJson('/api/register', [
-                'name' => 'HealthSync User',
-                'email' => "healthsync{$attempt}@example.test",
+                'name' => "HealthSync User {$attempt}",
+                'email' => "healthsync{$attempt}@gmail.com",
                 'password' => 'Q7m#Kx2$vN9s',
                 'password_confirmation' => 'Q7m#Kx2$vN9s',
             ])->assertCreated();
         }
 
         $this->fromFrontend()->postJson('/api/register', [
-            'name' => 'HealthSync User',
-            'email' => 'healthsync-fourth@example.test',
+            'name' => 'HealthSync User Final',
+            'email' => 'healthsync-fourth@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
         ])->assertTooManyRequests();

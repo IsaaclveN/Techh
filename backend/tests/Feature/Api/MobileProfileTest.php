@@ -24,7 +24,7 @@ class MobileProfileTest extends TestCase
 
         $response->assertCreated();
 
-        $user = User::query()->where('email', 'mobile@example.test')->firstOrFail();
+        $user = User::query()->where('email', 'mobile@gmail.com')->firstOrFail();
 
         $this->assertSame(today()->subYears(30)->toDateString(), $user->birth_date->toDateString());
         $this->assertSame('170.5', $user->height_cm);
@@ -110,13 +110,13 @@ class MobileProfileTest extends TestCase
     {
         $this->withHeader('Origin', 'http://localhost:5173')->postJson('/api/register', [
             'name' => 'Web User',
-            'email' => 'web@example.test',
+            'email' => 'web@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
         ])->assertCreated();
 
         $this->assertDatabaseHas('users', [
-            'email' => 'web@example.test',
+            'email' => 'web@gmail.com',
             'birth_date' => null,
             'height_cm' => null,
             'weight_kg' => null,
@@ -200,11 +200,11 @@ class MobileProfileTest extends TestCase
     {
         $userA = User::factory()->create([
             'name' => 'User A',
-            'email' => 'user-a@example.test',
+            'email' => 'user-a@gmail.com',
         ]);
         $userB = User::factory()->create([
             'name' => 'User B',
-            'email' => 'user-b@example.test',
+            'email' => 'user-b@gmail.com',
             'email_verified_at' => now(),
         ]);
         $token = $userB->createToken('HealthSync Android')->plainTextToken;
@@ -212,14 +212,14 @@ class MobileProfileTest extends TestCase
         $this->withToken($token)
             ->patchJson('/api/mobile/profile', [
                 'name' => 'Updated User B',
-                'email' => 'updated-b@example.test',
+                'email' => 'updated-b@gmail.com',
                 'birth_date' => today()->subYears(32)->toDateString(),
                 'height_cm' => 172.5,
                 'weight_kg' => 68.5,
             ])
             ->assertOk()
             ->assertJsonPath('data.name', 'Updated User B')
-            ->assertJsonPath('data.email', 'updated-b@example.test')
+            ->assertJsonPath('data.email', 'updated-b@gmail.com')
             ->assertJsonPath('data.age', 32)
             ->assertJsonPath('data.height_cm', 172.5)
             ->assertJsonPath('data.weight_kg', 68.5);
@@ -227,20 +227,20 @@ class MobileProfileTest extends TestCase
         $this->assertDatabaseHas('users', [
             'id' => $userB->id,
             'name' => 'Updated User B',
-            'email' => 'updated-b@example.test',
+            'email' => 'updated-b@gmail.com',
             'email_verified_at' => null,
         ]);
         $this->assertDatabaseHas('users', [
             'id' => $userA->id,
             'name' => 'User A',
-            'email' => 'user-a@example.test',
+            'email' => 'user-a@gmail.com',
         ]);
     }
 
     public function test_profile_patch_rejects_invalid_values_duplicate_email_and_user_id(): void
     {
         $user = User::factory()->create();
-        $otherUser = User::factory()->create(['email' => 'existing@example.test']);
+        $otherUser = User::factory()->create(['email' => 'existing@gmail.com']);
         $token = $user->createToken('HealthSync Android')->plainTextToken;
 
         $this->withToken($token)
@@ -266,7 +266,7 @@ class MobileProfileTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'id' => $otherUser->id,
-            'email' => 'existing@example.test',
+            'email' => 'existing@gmail.com',
         ]);
     }
 
@@ -322,7 +322,7 @@ class MobileProfileTest extends TestCase
     {
         return array_merge([
             'name' => 'Mobile User',
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
             'device_name' => 'HealthSync Android',

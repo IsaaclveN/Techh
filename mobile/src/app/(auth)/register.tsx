@@ -181,7 +181,7 @@ export default function RegisterScreen() {
         autoComplete="email"
         error={fieldErrors.email}
         keyboardType="email-address"
-        label="Email"
+        label="Gmail address"
         onChangeText={(value) => updateTextField('email', value)}
         value={values.email}
       />

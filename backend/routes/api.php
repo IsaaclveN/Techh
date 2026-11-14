@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DietController;
+use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\HealthRecordController;
 use App\Http\Controllers\Api\Mobile\MobileAuthController;
@@ -24,6 +25,10 @@ Route::post('/register', [AuthController::class, 'register'])
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:auth-login');
 
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware('signed')
+    ->name('verification.verify');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
@@ -38,6 +43,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/recommendations', [RecommendationController::class, 'index'])
         ->middleware('throttle:60,1');
     Route::post('/diet/parse', [DietController::class, 'parse']);
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
     Route::post('/assistant/message', [AssistantController::class, 'message']);
 });
 

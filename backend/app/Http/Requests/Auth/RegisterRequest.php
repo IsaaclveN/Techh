@@ -19,12 +19,18 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('users', 'name'),
+            ],
             'email' => [
                 'required',
                 'string',
                 'email',
                 'max:255',
+                'ends_with:@gmail.com',
                 Rule::unique('users', 'email'),
             ],
             'password' => [

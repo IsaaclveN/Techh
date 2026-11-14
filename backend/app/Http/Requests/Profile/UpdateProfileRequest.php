@@ -19,12 +19,18 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'user_id' => ['prohibited'],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('users', 'name')->ignore($this->user()->getKey()),
+            ],
             'email' => [
                 'required',
                 'string',
                 'email',
                 'max:255',
+                'ends_with:@gmail.com',
                 Rule::unique('users', 'email')->ignore($this->user()->getKey()),
             ],
         ];

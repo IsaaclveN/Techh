@@ -25,7 +25,7 @@ class MobileAuthenticationTest extends TestCase
     {
         $response = $this->postJson('/api/mobile/register', array_merge([
             'name' => 'Mobile User',
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
             'device_name' => 'My iPhone',
@@ -39,13 +39,13 @@ class MobileAuthenticationTest extends TestCase
                 ],
             ])
             ->assertJsonPath('data.user.name', 'Mobile User')
-            ->assertJsonPath('data.user.email', 'mobile@example.test')
+            ->assertJsonPath('data.user.email', 'mobile@gmail.com')
             ->assertJsonMissingPath('data.user.password')
             ->assertJsonMissingPath('data.user.remember_token');
 
         $this->assertNotEmpty($response->json('data.token'));
 
-        $user = User::query()->where('email', 'mobile@example.test')->firstOrFail();
+        $user = User::query()->where('email', 'mobile@gmail.com')->firstOrFail();
 
         $this->assertTrue(Hash::check('Q7m#Kx2$vN9s', $user->password));
         $this->assertDatabaseCount('personal_access_tokens', 1);
@@ -64,7 +64,7 @@ class MobileAuthenticationTest extends TestCase
     {
         $this->postJson('/api/mobile/register', array_merge([
             'name' => 'Mobile User',
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
         ], $this->validProfileFields()))->assertUnprocessable()
@@ -72,18 +72,18 @@ class MobileAuthenticationTest extends TestCase
 
         $this->postJson('/api/mobile/register', array_merge([
             'name' => 'Mobile User',
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'weak',
             'password_confirmation' => 'weak',
             'device_name' => 'My iPhone',
         ], $this->validProfileFields()))->assertUnprocessable()
             ->assertJsonValidationErrors(['password']);
 
-        User::factory()->create(['email' => 'existing@example.test']);
+        User::factory()->create(['email' => 'existing@gmail.com']);
 
         $this->postJson('/api/mobile/register', array_merge([
             'name' => 'Duplicate User',
-            'email' => 'existing@example.test',
+            'email' => 'existing@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
             'device_name' => 'My iPhone',
@@ -95,12 +95,12 @@ class MobileAuthenticationTest extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'Mobile User',
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $response = $this->postJson('/api/mobile/login', [
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'device_name' => 'My iPhone',
         ]);
@@ -113,7 +113,7 @@ class MobileAuthenticationTest extends TestCase
                 ],
             ])
             ->assertJsonPath('data.user.id', $user->id)
-            ->assertJsonPath('data.user.email', 'mobile@example.test');
+            ->assertJsonPath('data.user.email', 'mobile@gmail.com');
 
         $this->assertNotEmpty($response->json('data.token'));
     }
@@ -121,12 +121,12 @@ class MobileAuthenticationTest extends TestCase
     public function test_login_returns_generic_unauthorized_response_for_invalid_credentials(): void
     {
         User::factory()->create([
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $this->postJson('/api/mobile/login', [
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Z4w!Pr8#Ln3t',
             'device_name' => 'My iPhone',
         ])->assertUnauthorized()
@@ -139,7 +139,7 @@ class MobileAuthenticationTest extends TestCase
     public function test_login_requires_a_device_name(): void
     {
         $this->postJson('/api/mobile/login', [
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['device_name']);
@@ -220,14 +220,14 @@ class MobileAuthenticationTest extends TestCase
     {
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->postJson('/api/mobile/login', [
-                'email' => 'mobile@example.test',
+                'email' => 'mobile@gmail.com',
                 'password' => 'Z4w!Pr8#Ln3t',
                 'device_name' => 'My iPhone',
             ])->assertUnauthorized();
         }
 
         $this->postJson('/api/mobile/login', [
-            'email' => 'mobile@example.test',
+            'email' => 'mobile@gmail.com',
             'password' => 'Z4w!Pr8#Ln3t',
             'device_name' => 'My iPhone',
         ])->assertTooManyRequests();
@@ -237,8 +237,8 @@ class MobileAuthenticationTest extends TestCase
     {
         for ($attempt = 0; $attempt < 10; $attempt++) {
             $this->postJson('/api/mobile/register', array_merge([
-                'name' => 'Mobile User',
-                'email' => "mobile{$attempt}@example.test",
+                'name' => "Mobile User {$attempt}",
+                'email' => "mobile{$attempt}@gmail.com",
                 'password' => 'Q7m#Kx2$vN9s',
                 'password_confirmation' => 'Q7m#Kx2$vN9s',
                 'device_name' => 'My iPhone',
@@ -246,8 +246,8 @@ class MobileAuthenticationTest extends TestCase
         }
 
         $this->postJson('/api/mobile/register', array_merge([
-            'name' => 'Mobile User',
-            'email' => 'mobile-fourth@example.test',
+            'name' => 'Mobile User Final',
+            'email' => 'mobile-fourth@gmail.com',
             'password' => 'Q7m#Kx2$vN9s',
             'password_confirmation' => 'Q7m#Kx2$vN9s',
             'device_name' => 'My iPhone',
