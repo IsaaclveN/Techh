@@ -27,9 +27,9 @@
     {
       "label": "Frontend",
       "type": "shell",
-      "command": "powershell -noprofile -executionpolicy bypass -file \"${workspaceFolder}/tools/sync-env.ps1\"; npx expo start -c",
+      "command": "powershell -noprofile -executionpolicy bypass -file \"${workspaceFolder}/tools/expo-dev.ps1\"",
       "options": {
-        "cwd": "${workspaceFolder}/mobile"
+        "cwd": "${workspaceFolder}"
       },
       "isBackground": true,
       "presentation": {

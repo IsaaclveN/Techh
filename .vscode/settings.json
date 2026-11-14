@@ -1,4 +1,5 @@
 {
+  "task.allowAutomaticTasks": "on",
   "terminal.integrated.profiles.windows": {
     "Backend": {
       "path": "cmd.exe",
