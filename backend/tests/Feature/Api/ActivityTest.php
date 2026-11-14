@@ -179,14 +179,14 @@ class ActivityTest extends TestCase
     public function test_account_deletion_cascades_to_activities(): void
     {
         $user = User::factory()->create([
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ]);
         $activity = Activity::factory()->for($user)->create();
         $token = $user->createToken('HealthSync Android')->plainTextToken;
 
         $this->withToken($token)
             ->deleteJson('/api/mobile/account', [
-                'password' => 'SecurePass123',
+                'password' => 'Q7m#Kx2$vN9s',
             ])
             ->assertOk();
 

@@ -25,8 +25,8 @@ class AuthenticationTest extends TestCase
         $response = $this->fromFrontend()->postJson('/api/register', [
             'name' => 'HealthSync User',
             'email' => 'healthsync@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
         ]);
 
         $response->assertCreated()
@@ -37,7 +37,7 @@ class AuthenticationTest extends TestCase
 
         $user = User::query()->where('email', 'healthsync@example.test')->firstOrFail();
 
-        $this->assertTrue(Hash::check('SecurePass123', $user->password));
+        $this->assertTrue(Hash::check('Q7m#Kx2$vN9s', $user->password));
     }
 
     public function test_registration_validates_required_fields_password_strength_and_unique_email(): void
@@ -55,8 +55,8 @@ class AuthenticationTest extends TestCase
         $this->fromFrontend()->postJson('/api/register', [
             'name' => 'Duplicate User',
             'email' => 'existing@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['email']);
     }
@@ -66,12 +66,12 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create([
             'name' => 'HealthSync User',
             'email' => 'healthsync@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $this->fromFrontend()->postJson('/api/login', [
             'email' => 'healthsync@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ])->assertOk()
             ->assertExactJson([
                 'data' => [
@@ -86,7 +86,7 @@ class AuthenticationTest extends TestCase
     {
         User::factory()->create([
             'email' => 'healthsync@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $session = $this->app['session']->driver();
@@ -95,7 +95,7 @@ class AuthenticationTest extends TestCase
 
         $this->fromFrontend()->postJson('/api/login', [
             'email' => 'healthsync@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ])->assertOk();
 
         $this->assertNotSame($previousSessionId, $session->getId());
@@ -105,12 +105,12 @@ class AuthenticationTest extends TestCase
     {
         User::factory()->create([
             'email' => 'healthsync@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $this->fromFrontend()->postJson('/api/login', [
             'email' => 'healthsync@example.test',
-            'password' => 'IncorrectPass123',
+            'password' => 'Z4w!Pr8#Ln3t',
         ])->assertUnauthorized()
             ->assertExactJson([
                 'message' => 'Invalid credentials.',
@@ -257,13 +257,13 @@ class AuthenticationTest extends TestCase
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->fromFrontend()->postJson('/api/login', [
                 'email' => 'healthsync@example.test',
-                'password' => 'IncorrectPass123',
+                'password' => 'Z4w!Pr8#Ln3t',
             ])->assertUnauthorized();
         }
 
         $this->fromFrontend()->postJson('/api/login', [
             'email' => 'healthsync@example.test',
-            'password' => 'IncorrectPass123',
+            'password' => 'Z4w!Pr8#Ln3t',
         ])->assertTooManyRequests();
     }
 
@@ -273,16 +273,16 @@ class AuthenticationTest extends TestCase
             $this->fromFrontend()->postJson('/api/register', [
                 'name' => 'HealthSync User',
                 'email' => "healthsync{$attempt}@example.test",
-                'password' => 'SecurePass123',
-                'password_confirmation' => 'SecurePass123',
+                'password' => 'Q7m#Kx2$vN9s',
+                'password_confirmation' => 'Q7m#Kx2$vN9s',
             ])->assertCreated();
         }
 
         $this->fromFrontend()->postJson('/api/register', [
             'name' => 'HealthSync User',
             'email' => 'healthsync-fourth@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
         ])->assertTooManyRequests();
     }
 

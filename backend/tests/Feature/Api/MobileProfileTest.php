@@ -111,8 +111,8 @@ class MobileProfileTest extends TestCase
         $this->withHeader('Origin', 'http://localhost:5173')->postJson('/api/register', [
             'name' => 'Web User',
             'email' => 'web@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
         ])->assertCreated();
 
         $this->assertDatabaseHas('users', [
@@ -171,7 +171,7 @@ class MobileProfileTest extends TestCase
             'birth_date' => today()->subYears(30)->toDateString(),
             'height_cm' => 175.5,
             'weight_kg' => 70.5,
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ]);
         $token = $user->createToken('HealthSync Android')->plainTextToken;
 
@@ -187,7 +187,7 @@ class MobileProfileTest extends TestCase
 
         $this->postJson('/api/mobile/login', [
             'email' => $user->email,
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
             'device_name' => 'HealthSync Android',
         ])->assertOk()
             ->assertJsonMissingPath('data.user.birth_date')
@@ -272,12 +272,12 @@ class MobileProfileTest extends TestCase
 
     public function test_account_deletion_rejects_an_incorrect_password(): void
     {
-        $user = User::factory()->create(['password' => 'SecurePass123']);
+        $user = User::factory()->create(['password' => 'Q7m#Kx2$vN9s']);
         $token = $user->createToken('HealthSync Android')->plainTextToken;
 
         $this->withToken($token)
             ->deleteJson('/api/mobile/account', [
-                'password' => 'IncorrectPass123',
+                'password' => 'Z4w!Pr8#Ln3t',
             ])->assertUnprocessable()
             ->assertJsonValidationErrors(['password']);
 
@@ -286,7 +286,7 @@ class MobileProfileTest extends TestCase
 
     public function test_account_deletion_removes_the_user_tokens_and_health_records(): void
     {
-        $user = User::factory()->create(['password' => 'SecurePass123']);
+        $user = User::factory()->create(['password' => 'Q7m#Kx2$vN9s']);
         $token = $user->createToken('HealthSync Android')->plainTextToken;
         $user->createToken('Second device');
         $record = $user->healthRecords()->create([
@@ -297,7 +297,7 @@ class MobileProfileTest extends TestCase
 
         $this->withToken($token)
             ->deleteJson('/api/mobile/account', [
-                'password' => 'SecurePass123',
+                'password' => 'Q7m#Kx2$vN9s',
             ])->assertOk()
             ->assertExactJson([
                 'message' => 'Account deleted.',
@@ -323,8 +323,8 @@ class MobileProfileTest extends TestCase
         return array_merge([
             'name' => 'Mobile User',
             'email' => 'mobile@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
             'device_name' => 'HealthSync Android',
             'birth_date' => today()->subYears(30)->toDateString(),
             'height_cm' => 170.5,

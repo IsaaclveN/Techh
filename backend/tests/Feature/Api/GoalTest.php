@@ -203,14 +203,14 @@ class GoalTest extends TestCase
     public function test_account_deletion_cascades_to_goals(): void
     {
         $user = User::factory()->create([
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ]);
         $goal = Goal::factory()->for($user)->create();
         $token = $user->createToken('HealthSync Android')->plainTextToken;
 
         $this->withToken($token)
             ->deleteJson('/api/mobile/account', [
-                'password' => 'SecurePass123',
+                'password' => 'Q7m#Kx2$vN9s',
             ])
             ->assertOk();
 

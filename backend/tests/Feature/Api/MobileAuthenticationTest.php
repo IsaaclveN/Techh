@@ -26,8 +26,8 @@ class MobileAuthenticationTest extends TestCase
         $response = $this->postJson('/api/mobile/register', array_merge([
             'name' => 'Mobile User',
             'email' => 'mobile@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
             'device_name' => 'My iPhone',
         ], $this->validProfileFields()));
 
@@ -47,7 +47,7 @@ class MobileAuthenticationTest extends TestCase
 
         $user = User::query()->where('email', 'mobile@example.test')->firstOrFail();
 
-        $this->assertTrue(Hash::check('SecurePass123', $user->password));
+        $this->assertTrue(Hash::check('Q7m#Kx2$vN9s', $user->password));
         $this->assertDatabaseCount('personal_access_tokens', 1);
 
         $token = PersonalAccessToken::query()->firstOrFail();
@@ -65,8 +65,8 @@ class MobileAuthenticationTest extends TestCase
         $this->postJson('/api/mobile/register', array_merge([
             'name' => 'Mobile User',
             'email' => 'mobile@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
         ], $this->validProfileFields()))->assertUnprocessable()
             ->assertJsonValidationErrors(['device_name']);
 
@@ -84,8 +84,8 @@ class MobileAuthenticationTest extends TestCase
         $this->postJson('/api/mobile/register', array_merge([
             'name' => 'Duplicate User',
             'email' => 'existing@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
             'device_name' => 'My iPhone',
         ], $this->validProfileFields()))->assertUnprocessable()
             ->assertJsonValidationErrors(['email']);
@@ -96,12 +96,12 @@ class MobileAuthenticationTest extends TestCase
         $user = User::factory()->create([
             'name' => 'Mobile User',
             'email' => 'mobile@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $response = $this->postJson('/api/mobile/login', [
             'email' => 'mobile@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
             'device_name' => 'My iPhone',
         ]);
 
@@ -122,12 +122,12 @@ class MobileAuthenticationTest extends TestCase
     {
         User::factory()->create([
             'email' => 'mobile@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ]);
 
         $this->postJson('/api/mobile/login', [
             'email' => 'mobile@example.test',
-            'password' => 'IncorrectPass123',
+            'password' => 'Z4w!Pr8#Ln3t',
             'device_name' => 'My iPhone',
         ])->assertUnauthorized()
             ->assertExactJson([
@@ -140,7 +140,7 @@ class MobileAuthenticationTest extends TestCase
     {
         $this->postJson('/api/mobile/login', [
             'email' => 'mobile@example.test',
-            'password' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['device_name']);
     }
@@ -221,14 +221,14 @@ class MobileAuthenticationTest extends TestCase
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->postJson('/api/mobile/login', [
                 'email' => 'mobile@example.test',
-                'password' => 'IncorrectPass123',
+                'password' => 'Z4w!Pr8#Ln3t',
                 'device_name' => 'My iPhone',
             ])->assertUnauthorized();
         }
 
         $this->postJson('/api/mobile/login', [
             'email' => 'mobile@example.test',
-            'password' => 'IncorrectPass123',
+            'password' => 'Z4w!Pr8#Ln3t',
             'device_name' => 'My iPhone',
         ])->assertTooManyRequests();
     }
@@ -239,8 +239,8 @@ class MobileAuthenticationTest extends TestCase
             $this->postJson('/api/mobile/register', array_merge([
                 'name' => 'Mobile User',
                 'email' => "mobile{$attempt}@example.test",
-                'password' => 'SecurePass123',
-                'password_confirmation' => 'SecurePass123',
+                'password' => 'Q7m#Kx2$vN9s',
+                'password_confirmation' => 'Q7m#Kx2$vN9s',
                 'device_name' => 'My iPhone',
             ], $this->validProfileFields()))->assertCreated();
         }
@@ -248,8 +248,8 @@ class MobileAuthenticationTest extends TestCase
         $this->postJson('/api/mobile/register', array_merge([
             'name' => 'Mobile User',
             'email' => 'mobile-fourth@example.test',
-            'password' => 'SecurePass123',
-            'password_confirmation' => 'SecurePass123',
+            'password' => 'Q7m#Kx2$vN9s',
+            'password_confirmation' => 'Q7m#Kx2$vN9s',
             'device_name' => 'My iPhone',
         ], $this->validProfileFields()))->assertTooManyRequests();
     }
