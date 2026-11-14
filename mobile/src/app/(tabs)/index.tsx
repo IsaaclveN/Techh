@@ -27,6 +27,7 @@ import {
 import { useActivities } from '@/activities/useActivities';
 import { useAuth } from '@/auth/AuthProvider';
 import { ActivityCard } from '@/components/ActivityCard';
+import { AssistantBubble } from '@/components/AssistantBubble';
 import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
@@ -222,6 +223,7 @@ export default function HomeScreen() {
   }
 
   return (
+    <View style={{ flex: 1 }}>
     <Screen autoScroll onRefresh={refresh} refreshing={activitiesQuery.isRefetching}>
       <HomeHero
         level={
@@ -270,12 +272,7 @@ export default function HomeScreen() {
         title="Guided workout"
         variant="ghost"
       />
-      <AppButton
-        icon="chat-processing-outline"
-        onPress={() => router.push('/assistant' as never)}
-        title="Ask HealthSync"
-        variant="ghost"
-      />
+
 
       {activitiesQuery.isPending ? (
         <Card>
@@ -593,6 +590,8 @@ export default function HomeScreen() {
         ) : null}
       </View>
     </Screen>
+    <AssistantBubble />
+    </View>
   );
 }
 

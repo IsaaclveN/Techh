@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/api/client';
@@ -32,6 +33,7 @@ const SUGGESTIONS = [
 
 export default function AssistantScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const idRef = useRef(0);
@@ -91,6 +93,35 @@ export default function AssistantScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.screen, { backgroundColor: theme.colors.background }]}
     >
+      <View
+        style={[
+          styles.header,
+          { borderBottomColor: theme.colors.border, paddingTop: Math.max(insets.top, 10) },
+        ]}
+      >
+        <View style={styles.headerRow}>
+          <View style={[styles.avatar, { backgroundColor: theme.colors.primarySurface }]}>
+            <MaterialCommunityIcons color={theme.colors.primary} name="robot-happy-outline" size={22} />
+          </View>
+          <View style={styles.headerText}>
+            <AppText variant="subtitle">HealthSync</AppText>
+            <AppText muted variant="caption">
+              Your wellness assistant
+            </AppText>
+          </View>
+          <Pressable
+            accessibilityLabel="Close assistant"
+            accessibilityRole="button"
+            onPress={() => router.back()}
+            style={({ pressed }) => [
+              styles.closeButton,
+              { backgroundColor: theme.colors.surface, opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <MaterialCommunityIcons color={theme.colors.muted} name="close" size={20} />
+          </Pressable>
+        </View>
+      </View>
       <FlatList
         contentContainerStyle={styles.list}
         data={messages}
@@ -170,6 +201,27 @@ export default function AssistantScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  header: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: 10,
+    paddingHorizontal: 16,
+  },
+  headerRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  avatar: {
+    alignItems: 'center',
+    borderRadius: 999,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+  headerText: { flex: 1 },
+  closeButton: {
+    alignItems: 'center',
+    borderRadius: 999,
+    height: 34,
+    justifyContent: 'center',
+    width: 34,
+  },
   list: { gap: 10, padding: 16, paddingBottom: 24 },
   bubble: { borderRadius: 16, maxWidth: '85%', padding: 12 },
   userBubble: { alignSelf: 'flex-end', borderBottomRightRadius: 4 },
