@@ -97,6 +97,11 @@ export async function setReminderTime(time: ReminderTime): Promise<void> {
   await scheduleDailyReminder(notifications, time);
 }
 
+export async function requestNotificationPermission(): Promise<void> {
+  const notifications = await loadNotifications();
+  await notifications?.requestPermissionsAsync().catch(() => null);
+}
+
 export async function setReminderEnabled(enabled: boolean): Promise<boolean> {
   const notifications = await loadNotifications();
 

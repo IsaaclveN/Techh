@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as Location from 'expo-location';
 import { requestPermissionsAsync as requestMediaPermissionsAsync } from 'expo-media-library';
-import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
+import { requestNotificationPermission } from '@/notifications/reminders';
 import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
 import { AuthHeader } from '@/components/AuthHeader';
@@ -51,7 +51,7 @@ export default function PermissionsScreen() {
     setIsSubmitting(true);
 
     await Location.requestForegroundPermissionsAsync().catch(() => null);
-    await Notifications.requestPermissionsAsync().catch(() => null);
+    await requestNotificationPermission();
     await requestMediaPermissionsAsync().catch(() => null);
 
     await finish();
