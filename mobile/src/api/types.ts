@@ -2,6 +2,7 @@ export type MobileUser = {
   id: number;
   name: string;
   email: string;
+  email_verified?: boolean;
   birth_date?: string | null;
   age?: number | null;
   is_minor?: boolean;
@@ -21,6 +22,13 @@ export type AuthResponse = {
   data: {
     user: MobileUser;
     token: string;
+    requires_verification?: boolean;
+  };
+};
+
+export type VerifyEmailResponse = {
+  data: {
+    user: MobileUser;
   };
 };
 

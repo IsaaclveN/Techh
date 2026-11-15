@@ -11,13 +11,17 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 import { useTheme } from '@/theme/useTheme';
 
 function RootNavigator() {
-  const { isLoading, token } = useAuth();
+  const { isLoading, token, user } = useAuth();
   const segments = useSegments();
   const theme = useTheme();
   const currentGroup = segments[0];
 
   if (isLoading) {
     return <LoadingScreen />;
+  }
+
+  if (token && user?.email_verified === false && currentGroup !== 'verify') {
+    return <Redirect href="/verify" />;
   }
 
   if (token && currentGroup === '(auth)') {

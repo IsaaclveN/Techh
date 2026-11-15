@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 
-import { HEIGHT, scene, VARIANTS, WIDTH } from './exerciseFigure';
+import { HEIGHT, scene, stillAt, VARIANTS, WIDTH } from './exerciseFigure';
 import type { Prim, Variant } from './exerciseFigure';
 
 function variantForName(name: string): Variant {
@@ -96,14 +96,30 @@ type ExerciseDemoProps = {
   name: string;
   color: string;
   lineColor: string;
+  accentColor?: string;
+  backgroundColor?: string;
 };
 
-export function ExerciseDemo({ name, color, lineColor }: ExerciseDemoProps) {
+export function ExerciseDemo({ name, color, lineColor, accentColor, backgroundColor }: ExerciseDemoProps) {
   const variant = variantForName(name);
   const { ms } = VARIANTS[variant];
   const [t, setT] = useState(0);
+  const [still, setStill] = useState(false);
 
   useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setStill);
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
+
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (still) {
+      setT(stillAt(variant));
+
+      return;
+    }
+
     const started = Date.now();
     let frame = requestAnimationFrame(function tick() {
       setT(((Date.now() - started) % ms) / ms);
@@ -111,9 +127,9 @@ export function ExerciseDemo({ name, color, lineColor }: ExerciseDemoProps) {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [ms, variant]);
+  }, [ms, still, variant]);
 
-  const prims = scene(variant, t, { color, line: lineColor });
+  const prims = scene(variant, t, { color, line: lineColor, accent: accentColor, bg: backgroundColor });
 
   return (
     <View style={styles.container}>
@@ -129,7 +145,7 @@ export function ExerciseDemo({ name, color, lineColor }: ExerciseDemoProps) {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    height: 200,
+    height: HEIGHT,
     justifyContent: 'flex-end',
     width: '100%',
   },

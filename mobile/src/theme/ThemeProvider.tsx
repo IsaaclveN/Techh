@@ -45,7 +45,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   const [preference, setPreferenceState] = useState<ThemePreference>('system');
   const [snapshot, setSnapshot] = useState<string | null>(null);
   const shotRef = useRef<ViewShotRef>(null);
-  const fade = useRef(new Animated.Value(0)).current;
+  const [fade] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     let isActive = true;

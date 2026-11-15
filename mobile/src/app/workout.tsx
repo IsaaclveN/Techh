@@ -252,7 +252,9 @@ export default function WorkoutScreen() {
           tone={phase === 'rest' ? 'neutral' : 'success'}
         />
         <ExerciseDemo
-          color={theme.colors.primaryText}
+          accentColor={theme.colors.accent}
+          backgroundColor={theme.colors.surface}
+          color={theme.colors.text}
           lineColor={theme.colors.muted}
           name={phase === 'rest' ? 'rest and breathe' : step?.name ?? ''}
         />

@@ -1,6 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { LevelProgress } from '@/activities/achievements';
+import { levelMilestones, nextMilestoneStart, type LevelProgress } from '@/activities/achievements';
 import { AppText } from '@/components/AppText';
 import { GradientCard } from '@/components/GradientCard';
 import { StatusPill } from '@/components/StatusPill';
@@ -16,6 +18,8 @@ type HomeHeroProps = {
 
 export function HomeHero({ title, subtitle, level, streakDays }: HomeHeroProps) {
   const theme = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  const milestones = level ? levelMilestones() : [];
 
   return (
     <GradientCard>
@@ -32,14 +36,26 @@ export function HomeHero({ title, subtitle, level, streakDays }: HomeHeroProps) 
       </View>
 
       {level ? (
-        <View style={styles.levelBlock}>
+        <Pressable
+          accessibilityHint="Shows the XP needed for every level title"
+          accessibilityRole="button"
+          onPress={() => setExpanded((open) => !open)}
+          style={({ pressed }) => [styles.levelBlock, { opacity: pressed ? 0.9 : 1 }]}
+        >
           <View style={styles.levelRow}>
             <AppText style={{ color: theme.colors.onHero, fontWeight: '700' }} variant="subtitle">
               Level {level.level} · {level.title}
             </AppText>
-            {streakDays > 0 ? (
-              <StatusPill icon="fire" label={`${streakDays}-day streak`} tone="warning" />
-            ) : null}
+            <View style={styles.levelBadges}>
+              {streakDays > 0 ? (
+                <StatusPill icon="fire" label={`${streakDays}-day streak`} tone="warning" />
+              ) : null}
+              <MaterialCommunityIcons
+                color={theme.colors.onHeroMuted}
+                name={expanded ? 'chevron-up' : 'chevron-down'}
+                size={20}
+              />
+            </View>
           </View>
           <View
             accessibilityLabel={`${level.xpIntoLevel} of ${level.xpForNextLevel} XP to the next level`}
@@ -59,7 +75,61 @@ export function HomeHero({ title, subtitle, level, streakDays }: HomeHeroProps) 
           <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
             {level.xpForNextLevel - level.xpIntoLevel} XP to Level {level.level + 1} · 10 XP per active minute
           </AppText>
-        </View>
+
+          {expanded ? (
+            <View style={[styles.ladder, { borderTopColor: theme.colors.heroOverlay }]}>
+              {milestones.map((milestone) => {
+                const achieved = level.totalXp >= milestone.startXp;
+                const isCurrent = milestone.level === level.level;
+
+                return (
+                  <View key={milestone.level} style={styles.milestoneRow}>
+                    <MaterialCommunityIcons
+                      color={achieved ? theme.colors.onHero : theme.colors.onHeroMuted}
+                      name={achieved ? 'check-circle' : 'circle-outline'}
+                      size={16}
+                    />
+                    <AppText
+                      style={{
+                        color: isCurrent ? theme.colors.onHero : theme.colors.onHeroMuted,
+                        flex: 1,
+                        fontWeight: isCurrent ? '700' : '500',
+                      }}
+                      variant="caption"
+                    >
+                      Level {milestone.level} · {milestone.title}
+                    </AppText>
+                    <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
+                      {isCurrent
+                        ? 'You are here'
+                        : achieved
+                          ? `${milestone.startXp} XP`
+                          : `${milestone.startXp - level.totalXp} XP to go`}
+                    </AppText>
+                  </View>
+                );
+              })}
+              {level.level >= milestones.length ? (
+                <View style={styles.milestoneRow}>
+                  <MaterialCommunityIcons
+                    color={theme.colors.onHeroMuted}
+                    name="circle-outline"
+                    size={16}
+                  />
+                  <AppText style={{ color: theme.colors.onHeroMuted, flex: 1 }} variant="caption">
+                    Level {level.level + 1} · {milestones[milestones.length - 1].title}
+                  </AppText>
+                  <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
+                    {nextMilestoneStart(level.level) - level.totalXp} XP to go
+                  </AppText>
+                </View>
+              ) : null}
+              <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
+                Earn 10 XP for every active minute you log.
+              </AppText>
+            </View>
+          ) : null}
+        </Pressable>
       ) : null}
     </GradientCard>
   );
@@ -86,6 +156,11 @@ const styles = StyleSheet.create({
     gap: 8,
     justifyContent: 'space-between',
   },
+  levelBadges: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+  },
   track: {
     borderRadius: 6,
     height: 10,
@@ -94,5 +169,16 @@ const styles = StyleSheet.create({
   fill: {
     borderRadius: 6,
     height: 10,
+  },
+  ladder: {
+    borderTopWidth: 1,
+    gap: 8,
+    marginTop: 4,
+    paddingTop: 10,
+  },
+  milestoneRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
   },
 });

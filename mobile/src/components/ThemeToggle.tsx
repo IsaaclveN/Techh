@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Pressable } from 'react-native';
 
 import { useThemePreference } from '@/theme/ThemeProvider';
@@ -9,8 +9,8 @@ export function ThemeToggle({ onHero = false }: { onHero?: boolean }) {
   const theme = useTheme();
   const { setPreference } = useThemePreference();
   const isDark = theme.mode === 'dark';
-  const swap = useRef(new Animated.Value(isDark ? 1 : 0)).current;
-  const press = useRef(new Animated.Value(1)).current;
+  const [swap] = useState(() => new Animated.Value(isDark ? 1 : 0));
+  const [press] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     Animated.spring(swap, {

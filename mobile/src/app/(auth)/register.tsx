@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -150,7 +150,10 @@ export default function RegisterScreen() {
     };
 
     try {
-      await signUp(details);
+      const requiresVerification = await signUp(details);
+      if (requiresVerification) {
+        router.replace('/verify');
+      }
     } catch (error) {
       const serverErrors = getFieldErrors(error);
       setFieldErrors(serverErrors);
@@ -172,6 +175,7 @@ export default function RegisterScreen() {
       <TextField
         autoComplete="name"
         error={fieldErrors.name}
+        icon="account-outline"
         label="Name"
         onChangeText={(value) => updateTextField('name', value)}
         value={values.name}
@@ -181,6 +185,7 @@ export default function RegisterScreen() {
         autoComplete="email"
         error={fieldErrors.email}
         keyboardType="email-address"
+        icon="email-outline"
         label="Gmail address"
         onChangeText={(value) => updateTextField('email', value)}
         value={values.email}
@@ -188,6 +193,7 @@ export default function RegisterScreen() {
       <PasswordField
         autoComplete="new-password"
         error={fieldErrors.password}
+        icon="lock-outline"
         label="Password"
         onChangeText={(value) => updateTextField('password', value)}
         value={values.password}
@@ -195,6 +201,7 @@ export default function RegisterScreen() {
       <PasswordField
         autoComplete="new-password"
         error={fieldErrors.password_confirmation}
+        icon="lock-check-outline"
         label="Confirm password"
         onChangeText={(value) =>
           updateTextField('password_confirmation', value)
@@ -214,6 +221,7 @@ export default function RegisterScreen() {
       <TextField
         error={fieldErrors.height_cm}
         keyboardType="decimal-pad"
+        icon="human-male-height"
         label="Height (cm)"
         onChangeText={(value) => updateTextField('height_cm', value)}
         value={values.height_cm}
@@ -221,6 +229,7 @@ export default function RegisterScreen() {
       <TextField
         error={fieldErrors.weight_kg}
         keyboardType="decimal-pad"
+        icon="weight-kilogram"
         label="Weight (kg)"
         onChangeText={(value) => updateTextField('weight_kg', value)}
         value={values.weight_kg}

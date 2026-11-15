@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -43,7 +43,10 @@ export default function LoginScreen() {
     setIsSubmitting(true);
 
     try {
-      await signIn(email.trim(), password);
+      const requiresVerification = await signIn(email.trim(), password);
+      if (requiresVerification) {
+        router.replace('/verify');
+      }
     } catch (error) {
       const errors = getFieldErrors(error);
       setFieldErrors(errors);
@@ -66,6 +69,7 @@ export default function LoginScreen() {
         autoCapitalize="none"
         autoComplete="email"
         error={fieldErrors.email}
+        icon="email-outline"
         keyboardType="email-address"
         label="Email"
         onChangeText={(value) => {
@@ -82,6 +86,7 @@ export default function LoginScreen() {
       <PasswordField
         autoComplete="current-password"
         error={fieldErrors.password}
+        icon="lock-outline"
         label="Password"
         onChangeText={(value) => {
           setPassword(value);
@@ -94,6 +99,13 @@ export default function LoginScreen() {
         }}
         value={password}
       />
+      <Link href="/(auth)/forgot-password" asChild>
+        <Pressable accessibilityRole="link" style={styles.forgot}>
+          <AppText style={{ color: theme.colors.primaryText, fontWeight: '600' }} variant="label">
+            Forgot password?
+          </AppText>
+        </Pressable>
+      </Link>
       <AppButton
         loading={isSubmitting}
         onPress={handleSubmit}
@@ -117,8 +129,17 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   footer: {
     alignItems: 'center',
-    gap: 4,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     marginTop: 8,
+  },
+  forgot: {
+    alignSelf: 'flex-end',
+    justifyContent: 'center',
+    marginBottom: -4,
+    marginTop: -12,
+    minHeight: 44,
   },
   link: {
     justifyContent: 'center',

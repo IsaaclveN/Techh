@@ -30,6 +30,10 @@ class ProfileController extends Controller
         }
         $user->save();
 
+        if ($emailChanged) {
+            MobileVerificationController::sendCode($user);
+        }
+
         return PrivateProfileResource::make($user->refresh())->response();
     }
 
@@ -53,6 +57,36 @@ class ProfileController extends Controller
 
         return response()->json([
             'message' => 'Account deleted.',
+        ]);
+    }
+
+    public function changePassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => [
+                'required',
+                'string',
+                'confirmed',
+                \Illuminate\Validation\Rules\Password::min(8)->letters()->mixedCase()->numbers()->symbols()->uncompromised(),
+            ],
+        ]);
+        $user = $request->user();
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['The provided password is incorrect.'],
+            ]);
+        }
+
+        $user->password = $validated['password'];
+        $user->save();
+
+        $currentToken = $user->currentAccessToken();
+        $user->tokens()->where('id', '!=', $currentToken?->id ?? 0)->delete();
+
+        return response()->json([
+            'message' => 'Password updated. Other devices were signed out.',
         ]);
     }
 }

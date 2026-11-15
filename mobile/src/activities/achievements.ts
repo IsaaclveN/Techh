@@ -317,6 +317,24 @@ const LEVEL_TITLES = [
   'Champion',
 ] as const;
 
+export type LevelMilestone = {
+  level: number;
+  title: string;
+  startXp: number;
+};
+
+export function levelMilestones(): LevelMilestone[] {
+  return LEVEL_TITLES.map((title, index) => ({
+    level: index + 1,
+    title,
+    startXp: 50 * index * (index + 1),
+  }));
+}
+
+export function nextMilestoneStart(level: number): number {
+  return 50 * level * (level + 1);
+}
+
 export type LevelProgress = {
   level: number;
   title: string;

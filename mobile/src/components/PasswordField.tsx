@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import { Pressable, type TextInputProps } from 'react-native';
 
 import { TextField } from '@/components/TextField';
@@ -8,6 +9,7 @@ import { useTheme } from '@/theme/useTheme';
 type PasswordFieldProps = Omit<TextInputProps, 'secureTextEntry'> & {
   label: string;
   error?: string;
+  icon?: ComponentProps<typeof MaterialCommunityIcons>['name'];
 };
 
 export function PasswordField(props: PasswordFieldProps) {

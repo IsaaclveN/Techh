@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -8,12 +9,14 @@ type TextFieldProps = TextInputProps & {
   label: string;
   error?: string;
   accessory?: ReactNode;
+  icon?: ComponentProps<typeof MaterialCommunityIcons>['name'];
 };
 
 export function TextField({
   label,
   error,
   accessory,
+  icon,
   style,
   onBlur,
   onFocus,
@@ -41,6 +44,14 @@ export function TextField({
           },
         ]}
       >
+        {icon ? (
+          <MaterialCommunityIcons
+            color={isFocused ? theme.colors.primaryText : theme.colors.muted}
+            name={icon}
+            size={20}
+            style={styles.icon}
+          />
+        ) : null}
         <TextInput
           {...props}
           accessibilityLabel={props.accessibilityLabel ?? label}
@@ -52,8 +63,8 @@ export function TextField({
             setIsFocused(true);
             onFocus?.(event);
           }}
-          placeholderTextColor={theme.colors.muted}
-          style={[styles.input, { color: theme.colors.text }, style]}
+          placeholderTextColor={theme.colors.placeholder}
+          style={[styles.input, { color: theme.colors.text }, icon ? styles.inputWithIcon : null, style]}
         />
         {accessory}
       </View>
@@ -74,6 +85,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     minHeight: 52,
+  },
+  icon: {
+    marginLeft: 14,
+  },
+  inputWithIcon: {
+    paddingLeft: 10,
   },
   input: {
     flex: 1,

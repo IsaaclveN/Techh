@@ -17,7 +17,7 @@ class MobileAuthController extends Controller
 {
     private const MAX_LOGIN_ATTEMPTS = 5;
 
-    private const LOGIN_LOCKOUT_SECONDS = 300;
+    private const LOGIN_LOCKOUT_SECONDS = 60;
 
     public function register(MobileRegisterRequest $request): JsonResponse
     {
@@ -32,7 +32,7 @@ class MobileAuthController extends Controller
         ]);
         $user->profile_consent_at = now();
         $user->save();
-        $user->sendEmailVerificationNotification();
+        MobileVerificationController::sendCode($user);
 
         $token = $user->createToken($validated['device_name'], ['*'], now()->addDays(30));
 
@@ -40,6 +40,7 @@ class MobileAuthController extends Controller
             'data' => [
                 'user' => UserResource::make($user)->resolve($request),
                 'token' => $token->plainTextToken,
+                'requires_verification' => true,
             ],
         ], JsonResponse::HTTP_CREATED);
     }
@@ -70,12 +71,17 @@ class MobileAuthController extends Controller
 
         RateLimiter::clear($key);
 
+        if (! $user->hasVerifiedEmail() && ! $user->hasPendingVerificationCode()) {
+            MobileVerificationController::sendCode($user);
+        }
+
         $token = $user->createToken($validated['device_name'], ['*'], now()->addDays(30));
 
         return response()->json([
             'data' => [
                 'user' => UserResource::make($user)->resolve($request),
                 'token' => $token->plainTextToken,
+                'requires_verification' => ! $user->hasVerifiedEmail(),
             ],
         ]);
     }

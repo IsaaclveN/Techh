@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\HealthRecordController;
 use App\Http\Controllers\Api\Mobile\MobileAuthController;
+use App\Http\Controllers\Api\Mobile\MobilePasswordResetController;
+use App\Http\Controllers\Api\Mobile\MobileVerificationController;
 use App\Http\Controllers\Api\Mobile\ProfileController;
 use App\Http\Controllers\Api\RecommendationController;
 use Illuminate\Support\Facades\Route;
@@ -56,12 +58,23 @@ Route::prefix('mobile')->group(function () {
     Route::post('/login', [MobileAuthController::class, 'login'])
         ->middleware('throttle:auth-login');
 
+    Route::post('/password/forgot', [MobilePasswordResetController::class, 'forgot'])
+        ->middleware('throttle:auth-login');
+
+    Route::post('/password/reset', [MobilePasswordResetController::class, 'reset'])
+        ->middleware('throttle:auth-login');
+
     Route::post('/logout', [MobileAuthController::class, 'logout'])
         ->middleware('auth:sanctum');
 
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/email/verify', [MobileVerificationController::class, 'verify'])
+            ->middleware('throttle:10,1');
+        Route::post('/email/resend', [MobileVerificationController::class, 'resend'])
+            ->middleware('throttle:6,1');
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::patch('/profile', [ProfileController::class, 'update']);
+        Route::patch('/password', [ProfileController::class, 'changePassword']);
         Route::delete('/account', [ProfileController::class, 'destroy']);
     });
 });

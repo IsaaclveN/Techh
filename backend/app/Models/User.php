@@ -46,6 +46,118 @@ class User extends Authenticatable implements MustVerifyEmail
         return $age !== null && $age < 18;
     }
 
+    public function issueVerificationCode(): string
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $this->verification_code_hash = hash('sha256', $code);
+        $this->verification_code_expires_at = now()->addMinutes(10);
+        $this->verification_code_attempts = 0;
+        $this->verification_code_sent_at = now();
+        $this->save();
+
+        return $code;
+    }
+
+    public function canRequestVerificationCode(int $cooldownSeconds = 60): bool
+    {
+        return $this->verification_code_sent_at === null
+            || $this->verification_code_sent_at->lte(now()->subSeconds($cooldownSeconds));
+    }
+
+    public function hasPendingVerificationCode(): bool
+    {
+        return $this->verification_code_hash !== null
+            && $this->verification_code_expires_at !== null
+            && $this->verification_code_expires_at->isFuture();
+    }
+
+    /**
+     * Returns true when the code matches and verification is recorded.
+     * Returns false when the code is wrong, expired, or attempts ran out.
+     */
+    public function confirmVerificationCode(string $code): bool
+    {
+        if (! $this->hasPendingVerificationCode() || $this->verification_code_attempts >= 5) {
+            return false;
+        }
+
+        if (! hash_equals((string) $this->verification_code_hash, hash('sha256', $code))) {
+            $this->verification_code_attempts++;
+            if ($this->verification_code_attempts >= 5) {
+                $this->verification_code_hash = null;
+                $this->verification_code_expires_at = null;
+            }
+            $this->save();
+
+            return false;
+        }
+
+        $this->verification_code_hash = null;
+        $this->verification_code_expires_at = null;
+        $this->verification_code_attempts = 0;
+        $this->verification_code_sent_at = null;
+        $this->markEmailAsVerified();
+
+        return true;
+    }
+
+    public function issuePasswordResetCode(): string
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $this->password_reset_code_hash = hash('sha256', $code);
+        $this->password_reset_code_expires_at = now()->addMinutes(10);
+        $this->password_reset_code_attempts = 0;
+        $this->password_reset_code_sent_at = now();
+        $this->save();
+
+        return $code;
+    }
+
+    public function canRequestPasswordResetCode(int $cooldownSeconds = 60): bool
+    {
+        return $this->password_reset_code_sent_at === null
+            || $this->password_reset_code_sent_at->lte(now()->subSeconds($cooldownSeconds));
+    }
+
+    public function hasPendingPasswordResetCode(): bool
+    {
+        return $this->password_reset_code_hash !== null
+            && $this->password_reset_code_expires_at !== null
+            && $this->password_reset_code_expires_at->isFuture();
+    }
+
+    /**
+     * Returns true when the code matches. Failed attempts are tracked and the
+     * code is cleared after 5 wrong tries so a new one must be requested.
+     */
+    public function confirmPasswordResetCode(string $code): bool
+    {
+        if (! $this->hasPendingPasswordResetCode() || $this->password_reset_code_attempts >= 5) {
+            return false;
+        }
+
+        if (! hash_equals((string) $this->password_reset_code_hash, hash('sha256', $code))) {
+            $this->password_reset_code_attempts++;
+            if ($this->password_reset_code_attempts >= 5) {
+                $this->password_reset_code_hash = null;
+                $this->password_reset_code_expires_at = null;
+            }
+            $this->save();
+
+            return false;
+        }
+
+        $this->password_reset_code_hash = null;
+        $this->password_reset_code_expires_at = null;
+        $this->password_reset_code_attempts = 0;
+        $this->password_reset_code_sent_at = null;
+        $this->save();
+
+        return true;
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -60,6 +172,10 @@ class User extends Authenticatable implements MustVerifyEmail
             'height_cm' => 'decimal:1',
             'weight_kg' => 'decimal:1',
             'profile_consent_at' => 'datetime',
+            'verification_code_expires_at' => 'datetime',
+            'verification_code_sent_at' => 'datetime',
+            'password_reset_code_expires_at' => 'datetime',
+            'password_reset_code_sent_at' => 'datetime',
         ];
     }
 }

@@ -78,6 +78,7 @@ class AuthenticationTest extends TestCase
                     'id' => $user->id,
                     'name' => 'HealthSync User',
                     'email' => 'healthsync@gmail.com',
+                    'email_verified' => true,
                 ],
             ]);
     }
@@ -143,6 +144,7 @@ class AuthenticationTest extends TestCase
                     'id' => $user->id,
                     'name' => 'HealthSync User',
                     'email' => 'healthsync@gmail.com',
+                    'email_verified' => true,
                 ],
             ]);
     }
@@ -167,6 +169,7 @@ class AuthenticationTest extends TestCase
                     'id' => $user->id,
                     'name' => 'Updated Name',
                     'email' => 'updated@gmail.com',
+                    'email_verified' => false,
                 ],
             ]);
 

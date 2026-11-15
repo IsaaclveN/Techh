@@ -11,7 +11,7 @@ import {
 import * as SecureStore from 'expo-secure-store';
 
 import { api, AUTH_TOKEN_KEY, setUnauthorizedHandler } from '@/api/client';
-import type { AuthResponse, MobileUser, ProfileResponse } from '@/api/types';
+import type { AuthResponse, MobileUser, ProfileResponse, VerifyEmailResponse } from '@/api/types';
 
 export type SignUpDetails = {
   name: string;
@@ -28,8 +28,10 @@ type AuthContextValue = {
   token: string | null;
   user: MobileUser | null;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (details: SignUpDetails) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<boolean>;
+  signUp: (details: SignUpDetails) => Promise<boolean>;
+  verifyEmail: (code: string) => Promise<void>;
+  resendVerificationCode: () => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: (password: string) => Promise<void>;
   updateUser: (user: MobileUser) => void;
@@ -91,6 +93,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     await SecureStore.setItemAsync(AUTH_TOKEN_KEY, nextToken);
     setToken(nextToken);
     setUser(response.data.data.user);
+
+    return response.data.data.requires_verification === true;
   }, []);
 
   const signUp = useCallback(async (details: SignUpDetails) => {
@@ -103,6 +107,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
     await SecureStore.setItemAsync(AUTH_TOKEN_KEY, nextToken);
     setToken(nextToken);
     setUser(response.data.data.user);
+
+    return response.data.data.requires_verification === true;
+  }, []);
+
+  const verifyEmail = useCallback(async (code: string) => {
+    const response = await api.post<VerifyEmailResponse>('/mobile/email/verify', { code });
+    setUser(response.data.data.user);
+    queryClient.setQueryData(['mobileProfile'], response.data.data.user);
+  }, [queryClient]);
+
+  const resendVerificationCode = useCallback(async () => {
+    await api.post('/mobile/email/resend');
   }, []);
 
   const signOut = useCallback(async () => {
@@ -127,11 +143,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
       isLoading,
       signIn,
       signUp,
+      verifyEmail,
+      resendVerificationCode,
       signOut,
       deleteAccount,
       updateUser: setUser,
     }),
-    [token, user, isLoading, signIn, signUp, signOut, deleteAccount],
+    [token, user, isLoading, signIn, signUp, verifyEmail, resendVerificationCode, signOut, deleteAccount],
   );
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;

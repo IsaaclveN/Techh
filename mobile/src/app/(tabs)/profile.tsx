@@ -172,6 +172,14 @@ export default function ProfileScreen() {
   const [deletePasswordError, setDeletePasswordError] = useState<string>();
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [passwordDialogVisible, setPasswordDialogVisible] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
+  const [passwordErrors, setPasswordErrors] = useState<FieldErrors>({});
+  const [passwordFormError, setPasswordFormError] = useState<string | null>(null);
+  const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [reminderEnabled, setReminderEnabledState] = useState(false);
   const [reminderTime, setReminderTimeState] = useState<ReminderTime>({
     hour: 18,
@@ -306,6 +314,48 @@ export default function ProfileScreen() {
       );
     } finally {
       setIsDeleting(false);
+    }
+  }
+
+  function openPasswordDialog() {
+    setCurrentPassword('');
+    setNewPassword('');
+    setNewPasswordConfirm('');
+    setPasswordErrors({});
+    setPasswordFormError(null);
+    setPasswordDialogVisible(true);
+  }
+
+  function closePasswordDialog() {
+    setPasswordDialogVisible(false);
+  }
+
+  async function handleChangePassword() {
+    if (newPassword !== newPasswordConfirm) {
+      setPasswordFormError('New passwords do not match.');
+      return;
+    }
+
+    setIsChangingPassword(true);
+    setPasswordErrors({});
+    setPasswordFormError(null);
+
+    try {
+      const response = await api.patch<{ message: string }>('/mobile/password', {
+        current_password: currentPassword,
+        password: newPassword,
+        password_confirmation: newPasswordConfirm,
+      });
+      setPasswordDialogVisible(false);
+      setPasswordNotice(response.data.message);
+    } catch (error) {
+      const errors = getFieldErrors(error);
+      setPasswordErrors(errors);
+      setPasswordFormError(
+        Object.keys(errors).length === 0 ? getErrorMessage(error) : null,
+      );
+    } finally {
+      setIsChangingPassword(false);
     }
   }
 
@@ -536,7 +586,14 @@ export default function ProfileScreen() {
       </Card>
 
       <View style={styles.accountActions}>
+        {passwordNotice ? <InlineMessage message={passwordNotice} tone="info" /> : null}
         <Card style={styles.menuCard}>
+          <MenuRow
+            icon="lock-reset"
+            label="Change password"
+            onPress={openPasswordDialog}
+          />
+          <MenuDivider />
           <MenuRow
             icon="logout"
             label={isSigningOut ? 'Logging out…' : 'Log out'}
@@ -627,6 +684,61 @@ export default function ProfileScreen() {
             <AppButton
               disabled={isDeleting}
               onPress={closeDeleteDialog}
+              title="Cancel"
+              variant="secondary"
+            />
+          </Card>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="fade"
+        onRequestClose={closePasswordDialog}
+        transparent
+        visible={passwordDialogVisible}
+      >
+        <View
+          style={[styles.modalBackdrop, { backgroundColor: theme.colors.overlay }]}
+        >
+          <Card style={styles.modalCard}>
+            <AppText variant="subtitle">Change password</AppText>
+            <AppText muted>
+              Enter your current password, then choose a new one. Other devices
+              will be signed out.
+            </AppText>
+            {passwordFormError ? (
+              <InlineMessage message={passwordFormError} />
+            ) : null}
+            <PasswordField
+              autoComplete="current-password"
+              error={passwordErrors.current_password}
+              label="Current password"
+              onChangeText={setCurrentPassword}
+              value={currentPassword}
+            />
+            <PasswordField
+              autoComplete="new-password"
+              error={passwordErrors.password}
+              label="New password"
+              onChangeText={setNewPassword}
+              value={newPassword}
+            />
+            <PasswordField
+              autoComplete="new-password"
+              error={passwordErrors.password}
+              label="Confirm new password"
+              onChangeText={setNewPasswordConfirm}
+              value={newPasswordConfirm}
+            />
+            <AppButton
+              disabled={!currentPassword || !newPassword}
+              loading={isChangingPassword}
+              onPress={() => void handleChangePassword()}
+              title="Update password"
+            />
+            <AppButton
+              disabled={isChangingPassword}
+              onPress={closePasswordDialog}
               title="Cancel"
               variant="secondary"
             />

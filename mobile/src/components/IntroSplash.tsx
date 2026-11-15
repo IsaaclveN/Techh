@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -11,12 +11,12 @@ const FADE_MS = 350;
 export function IntroSplash() {
   const theme = useTheme();
   const [visible, setVisible] = useState(true);
-  const overlayOpacity = useRef(new Animated.Value(1)).current;
-  const entranceScale = useRef(new Animated.Value(0.55)).current;
-  const entranceOpacity = useRef(new Animated.Value(0)).current;
-  const heartbeat = useRef(new Animated.Value(1)).current;
-  const textOpacity = useRef(new Animated.Value(0)).current;
-  const textShift = useRef(new Animated.Value(14)).current;
+  const [overlayOpacity] = useState(() => new Animated.Value(1));
+  const [entranceScale] = useState(() => new Animated.Value(0.55));
+  const [entranceOpacity] = useState(() => new Animated.Value(0));
+  const [heartbeat] = useState(() => new Animated.Value(1));
+  const [textOpacity] = useState(() => new Animated.Value(0));
+  const [textShift] = useState(() => new Animated.Value(14));
 
   useEffect(() => {
     const pulse = Animated.loop(
