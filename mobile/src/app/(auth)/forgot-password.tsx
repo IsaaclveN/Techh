@@ -1,6 +1,6 @@
 import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
 import { getErrorMessage, getFieldErrors, type FieldErrors } from '@/api/errors';
@@ -129,7 +129,7 @@ export default function ForgotPasswordScreen() {
       ) : (
         <View style={styles.form}>
           <TextField
-            autoComplete="one-time-code"
+            autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
             error={fieldErrors.code}
             inputMode="numeric"
             keyboardType="number-pad"

@@ -18,6 +18,7 @@ class PrivateProfileResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'email_verified' => $this->hasVerifiedEmail(),
             'birth_date' => $this->birth_date?->toDateString(),
             'age' => $this->age(),
             'is_minor' => $this->isMinor(),

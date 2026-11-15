@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { getErrorMessage } from '@/api/errors';
 import { useAuth } from '@/auth/AuthProvider';
@@ -88,7 +88,7 @@ export default function VerifyScreen() {
         ) : null}
         <TextField
           autoCapitalize="none"
-          autoComplete="one-time-code"
+          autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
           error={formError ?? undefined}
           inputMode="numeric"
           keyboardType="number-pad"
