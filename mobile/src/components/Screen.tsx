@@ -1,7 +1,6 @@
 import { useEffect, useRef, type PropsWithChildren } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   RefreshControl,
   ScrollView,
   type ScrollViewInstance,
@@ -84,7 +83,7 @@ export function Screen({ autoScroll = false, children, refreshing = false, onRef
       style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         style={styles.safeArea}
       >
         <ScrollView

@@ -8,14 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
-/**
- * Rule-based conversational assistant for HealthSync.
- *
- * Detects a small set of intents from Tagalog-English keyword matching
- * and answers using the user's own data and the system's configured
- * features. Deterministic by design: no external model calls, no
- * medical advice, and every action is scoped to the authenticated user.
- */
+/** Rule-based assistant: Tagalog-English keyword intents over the user's own data. */
 class AssistantService
 {
     /** @var array<string, array<int, string>> */

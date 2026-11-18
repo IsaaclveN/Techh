@@ -2,12 +2,7 @@
 
 namespace App\Services\Ml;
 
-/**
- * Ordinary least-squares regression over ordered observations.
- *
- * Used to estimate whether a user's weekly active minutes are trending up
- * or down. Deterministic; requires at least two observations.
- */
+/** Least-squares trend over ordered values (needs at least two points). */
 class LinearTrend
 {
     /**

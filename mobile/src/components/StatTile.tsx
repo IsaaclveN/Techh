@@ -10,12 +10,13 @@ type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 type StatTileProps = {
   label: string;
   value: string;
+  hint?: string;
   icon?: IconName;
   large?: boolean;
   onHero?: boolean;
 };
 
-export function StatTile({ label, value, icon, large = false, onHero = false }: StatTileProps) {
+export function StatTile({ label, value, hint, icon, large = false, onHero = false }: StatTileProps) {
   const theme = useTheme();
   const textColor = onHero ? { color: theme.colors.onHero } : null;
 
@@ -62,6 +63,15 @@ export function StatTile({ label, value, icon, large = false, onHero = false }: 
       >
         {value}
       </AppText>
+      {hint ? (
+        <AppText
+          muted={!onHero}
+          style={onHero ? { color: theme.colors.onHeroMuted } : null}
+          variant="caption"
+        >
+          {hint}
+        </AppText>
+      ) : null}
     </View>
   );
 }

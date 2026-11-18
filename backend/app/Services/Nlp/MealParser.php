@@ -2,18 +2,7 @@
 
 namespace App\Services\Nlp;
 
-/**
- * Rule-based NLP meal log parser.
- *
- * Implements a small NLP pipeline for free-text meal entries:
- *  1. Normalization (lowercase, punctuation removal)
- *  2. Tokenization
- *  3. Stop-word removal
- *  4. Keyword classification (meal type via Tagalog-English lexicon)
- *  5. Entity extraction (food items, health tags)
- *
- * Tagalog terms are included since the target users are Filipino.
- */
+/** Rule-based meal text parser with a Tagalog-English lexicon. */
 class MealParser
 {
     /** @var array<string, array<int, string>> */

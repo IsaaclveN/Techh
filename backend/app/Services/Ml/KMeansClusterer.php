@@ -4,15 +4,7 @@ namespace App\Services\Ml;
 
 use InvalidArgumentException;
 
-/**
- * Deterministic k-means clusterer used for activity-pattern analysis.
- *
- * Features are min-max normalized per dimension before clustering so that
- * duration and hour-of-day are weighted comparably. Initialization uses
- * farthest-point seeding from the dataset mean, which is deterministic —
- * the same input always produces the same clusters. Results include the
- * mean silhouette score as an internal evaluation metric.
- */
+/** K-means with min-max normalization and deterministic farthest-point seeding. */
 class KMeansClusterer
 {
     private const int MAX_ITERATIONS = 100;
@@ -138,8 +130,7 @@ class KMeansClusterer
     }
 
     /**
-     * Farthest-point seeding: start from the point farthest from the dataset
-     * mean, then repeatedly pick the point farthest from all chosen centroids.
+     * Farthest-point seeding from the dataset mean.
      *
      * @param  array<int, array<int, float>>  $points
      * @return array<int, array<int, float>>
@@ -246,10 +237,7 @@ class KMeansClusterer
     }
 
     /**
-     * Mean silhouette coefficient across all clustered points. Values near 1
-     * indicate well-separated clusters; values near or below 0 indicate weak
-     * structure. Reported for transparency — it is an internal evaluation
-     * signal, not a user-facing accuracy claim.
+     * Mean silhouette coefficient; internal signal only, not a user-facing claim.
      *
      * @param  array<int, array<int, float>>  $points
      * @param  array<int, int>  $assignments

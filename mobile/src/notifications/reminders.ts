@@ -142,10 +142,7 @@ async function scheduleDailyReminder(
   }).catch(() => undefined);
 }
 
-/**
- * Keeps a single daily reminder at the user's chosen time only when the
- * user has no recorded activity today and reminders are enabled.
- */
+/** Keeps the daily reminder in sync with the user's setting and today's activity. */
 export async function syncWorkoutReminder(hasActivityToday: boolean): Promise<void> {
   const enabled = await isReminderEnabled();
   const notifications = await loadNotifications();

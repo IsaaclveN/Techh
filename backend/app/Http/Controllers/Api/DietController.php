@@ -9,10 +9,7 @@ use Illuminate\Http\Request;
 
 class DietController extends Controller
 {
-    /**
-     * Parse a free-text meal description into structured fields using the
-     * rule-based NLP pipeline. Returns interpretation only — nothing is saved.
-     */
+    /** Parse a free-text meal description; nothing is saved. */
     public function parse(Request $request, MealParser $parser): JsonResponse
     {
         $validated = $request->validate([

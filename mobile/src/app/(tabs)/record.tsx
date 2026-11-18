@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
+import * as Sharing from 'expo-sharing';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AppState, Modal, Share, StyleSheet, View } from 'react-native';
@@ -30,7 +31,13 @@ import {
   startRecordingClock,
   type RecordingClock,
 } from '@/activities/recordingClock';
-import { formatAveragePace, formatDistance, formatDuration } from '@/activities/format';
+import {
+  describePace,
+  formatAverageSpeed,
+  formatAveragePace,
+  formatDistance,
+  formatDuration,
+} from '@/activities/format';
 import { computeCelebration, type Celebration } from '@/activities/achievements';
 import { buildActivityShareText } from '@/activities/share';
 import { CelebrationCard } from '@/components/CelebrationCard';
@@ -92,6 +99,7 @@ export default function RecordScreen() {
   const [recorderState, setRecorderState] = useState<RecorderState>('idle');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [distanceMeters, setDistanceMeters] = useState(0);
+  const [routePoints, setRoutePoints] = useState<{ latitude: number; longitude: number }[]>([]);
   const [gpsSignal, setGpsSignal] = useState<GpsSignal>('unavailable');
   const [accuracyMeters, setAccuracyMeters] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -161,6 +169,8 @@ export default function RecordScreen() {
       if (routeRef.current.length > 400) {
         routeRef.current = routeRef.current.filter((_, i) => i % 2 === 0);
       }
+
+      setRoutePoints([...routeRef.current]);
     }
     setDistanceMeters(result.tracker.distanceMeters);
     setAccuracyMeters(result.tracker.lastAccuracyMeters);
@@ -283,6 +293,7 @@ export default function RecordScreen() {
       setFinishedActivity(null);
       trackerRef.current = createGpsTracker();
       setDistanceMeters(0);
+      setRoutePoints([]);
       setElapsedSeconds(0);
       setAccuracyMeters(null);
       setGpsSignal('unavailable');
@@ -378,6 +389,7 @@ export default function RecordScreen() {
     startedAtRef.current = null;
     setElapsedSeconds(0);
     setDistanceMeters(0);
+    setRoutePoints([]);
     setAccuracyMeters(null);
     setGpsSignal('unavailable');
     setFinishedActivity(null);
@@ -393,6 +405,19 @@ export default function RecordScreen() {
     }
 
     setDiscardDialogVisible(true);
+  }
+
+  async function shareResult(activity: ActivityRecord): Promise<void> {
+    const uri = shareCardRef.current
+      ? await captureRef(shareCardRef, { format: 'png', quality: 0.9 }).catch(() => null)
+      : null;
+
+    if (uri && (await Sharing.isAvailableAsync())) {
+      await Sharing.shareAsync(uri, { dialogTitle: 'Share your result', mimeType: 'image/png', UTI: 'public.png' });
+      return;
+    }
+
+    await Share.share({ message: buildActivityShareText(activity) });
   }
 
   async function saveActivity(): Promise<void> {
@@ -439,10 +464,15 @@ export default function RecordScreen() {
   const displayDuration = displayActivity?.duration_seconds ?? elapsedSeconds;
   const displayDistance = displayActivity?.distance_m ?? distanceMeters;
   const averagePace = formatAveragePace(displayDistance, displayDuration);
+  const averageSpeed = formatAverageSpeed(displayDistance, displayDuration);
+  const paceLabel = describePace(displayDistance, displayDuration);
   const signalText = signalLabel(gpsSignal, accuracyMeters);
   const canChooseType = ['idle', 'saved'].includes(recorderState);
   const shownType = displayActivity?.activity_type ?? activityType;
   const typeLabel = shownType === 'walking' ? 'walking' : 'jogging';
+  const resultRoute = [savedActivity?.route, finishedActivity?.route].find(
+    (route) => route !== undefined && route !== null && route.length >= 2,
+  );
   const stateBadge = {
     recording: { label: 'Recording', tone: 'success', icon: 'record-circle' },
     paused: { label: 'Paused', tone: 'warning', icon: 'pause-circle' },
@@ -463,7 +493,7 @@ export default function RecordScreen() {
   return (
     <Screen>
       <ScreenHeader
-        subtitle="Foreground GPS estimates distance while you walk or jog."
+        subtitle="Track your walks and jogs."
         title="Record"
       />
 
@@ -509,9 +539,13 @@ export default function RecordScreen() {
             >
               {formatDuration(displayDuration)}
             </AppText>
+            <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
+              Time moving, pauses not included
+            </AppText>
           </View>
           <View style={styles.tileRow}>
             <StatTile
+              hint="Total distance covered"
               icon="map-marker-distance"
               label="Distance"
               large
@@ -519,6 +553,11 @@ export default function RecordScreen() {
               value={formatDistance(displayDistance)}
             />
             <StatTile
+              hint={
+                averagePace === null
+                  ? 'Min per km · shows after ~30 m'
+                  : `Min per km${averageSpeed ? ` · ${averageSpeed}` : ''}`
+              }
               icon="speedometer"
               label="Avg pace"
               large
@@ -526,10 +565,15 @@ export default function RecordScreen() {
               value={averagePace ?? '—'}
             />
           </View>
-          {averagePace === null ? (
-            <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
-              Pace shows once you&rsquo;ve moved ~30 m.
-            </AppText>
+          {paceLabel && displayDistance >= 1 ? (
+            <View style={[styles.summary, { backgroundColor: theme.colors.heroOverlay, borderRadius: theme.radii.md }]}>
+              <AppText style={{ color: theme.colors.onHero, fontWeight: '700' }} variant="label">
+                {paceLabel}
+              </AppText>
+              <AppText style={{ color: theme.colors.onHeroMuted }} variant="caption">
+                {`You ${typeLabel === 'walking' ? 'walked' : 'jogged'} ${formatDistance(displayDistance)} in ${formatDuration(displayDuration)}. That is about ${averageSpeed} on average.`}
+              </AppText>
+            </View>
           ) : null}
         </GradientCard>
       ) : (
@@ -540,6 +584,25 @@ export default function RecordScreen() {
           </AppText>
         </Card>
       )}
+
+      {recorderState === 'recording' || recorderState === 'paused' ? (
+        <Card>
+          <View style={{ gap: 2 }}>
+            <AppText muted variant="caption">Live route</AppText>
+            <AppText variant="subtitle">Your path so far</AppText>
+          </View>
+          {routePoints.length >= 2 ? (
+            <RouteMap height={180} live points={routePoints} useRealMap />
+          ) : (
+            <AppText muted variant="caption">
+              Your route will appear here once you start moving.
+            </AppText>
+          )}
+          <AppText muted variant="caption">
+            Blue dot = your current position · Green pin = where you started
+          </AppText>
+        </Card>
+      ) : null}
 
       {recorderState === 'idle' || recorderState === 'saved' ? (
         <AppButton
@@ -633,10 +696,19 @@ export default function RecordScreen() {
             </AppText>
           </View>
           {celebration ? <CelebrationCard celebration={celebration} /> : null}
-          {savedActivity?.route && savedActivity.route.length >= 2 ? (
-            <RouteMap points={savedActivity.route} />
-          ) : finishedActivity?.route && finishedActivity.route.length >= 2 ? (
-            <RouteMap points={finishedActivity.route} />
+          {resultRoute ? (
+            <Card>
+              <View style={{ gap: 2 }}>
+                <AppText muted variant="caption">Summary</AppText>
+                <AppText variant="subtitle">
+                  {`${shownType === 'walking' ? 'Walking' : 'Jogging'} · ${formatDistance(displayDistance)} · ${formatDuration(displayDuration)}`}
+                </AppText>
+              </View>
+              <RouteMap height={180} points={resultRoute} useRealMap />
+              <AppText muted variant="caption">
+                Green pin = start · Red pin = finish · Line = your GPS route
+              </AppText>
+            </Card>
           ) : null}
           {savedActivity ? (
             <AppText muted variant="caption">
@@ -644,60 +716,60 @@ export default function RecordScreen() {
               of water over the next hour.
             </AppText>
           ) : null}
-          <AppButton onPress={discardActivity} title="Record another" variant="secondary" />
           {savedActivity ? (
             <AppButton
               icon="share-variant-outline"
-              onPress={() => {
-                void (async () => {
-                  const uri = shareCardRef.current
-                    ? await captureRef(shareCardRef, { format: 'png', quality: 0.9 }).catch(() => null)
-                    : null;
-
-                  if (uri) {
-                    void Share.share({ url: uri }).catch(() => undefined);
-                  } else {
-                    void Share.share({ message: buildActivityShareText(savedActivity) }).catch(() => undefined);
-                  }
-                })();
-              }}
+              onPress={() => void shareResult(savedActivity)}
+              size="lg"
               title="Share your result"
-              variant="secondary"
             />
           ) : null}
-          {savedActivity ? (
-            <AppButton
-              icon="download-outline"
-              onPress={() => {
-                void (async () => {
-                  if (!shareCardRef.current) {
-                    return;
-                  }
-                  const uri = await captureRef(shareCardRef, { format: 'png', quality: 0.9 }).catch(() => null);
-                  if (!uri) {
-                    setMessage('Could not capture the card image.');
-                    return;
-                  }
-                  const permission = await requestPermissionsAsync();
-                  if (!permission.granted) {
-                    setMessage('Allow photo access to save the card image.');
-                    return;
-                  }
-                  await createAssetAsync(uri)
-                    .then(() => setMessage('Card saved to your gallery.'))
-                    .catch(() => setMessage('Save failed — try again.'));
-                })();
-              }}
-              title="Save card image"
-              variant="secondary"
-            />
-          ) : null}
+          <View style={styles.controlRow}>
+            {savedActivity ? (
+              <View style={styles.controlItem}>
+                <AppButton
+                  icon="download-outline"
+                  onPress={() => {
+                    void (async () => {
+                      if (!shareCardRef.current) {
+                        return;
+                      }
+                      const uri = await captureRef(shareCardRef, { format: 'png', quality: 0.9 }).catch(() => null);
+                      if (!uri) {
+                        setMessage('Could not capture the card image.');
+                        return;
+                      }
+                      const permission = await requestPermissionsAsync();
+                      if (!permission.granted) {
+                        setMessage('Allow photo access to save the card image.');
+                        return;
+                      }
+                      await createAssetAsync(uri)
+                        .then(() => setMessage('Card saved to your gallery.'))
+                        .catch(() => setMessage('Save failed — try again.'));
+                    })();
+                  }}
+                  title="Save image"
+                  variant="secondary"
+                />
+              </View>
+            ) : null}
+            <View style={styles.controlItem}>
+              <AppButton
+                icon="refresh"
+                onPress={discardActivity}
+                title="Record another"
+                variant="secondary"
+              />
+            </View>
+          </View>
           {savedActivity ? (
             <View style={{ left: -9999, position: 'absolute', top: 0 }}>
               <ShareCard ref={shareCardRef} activity={savedActivity} />
             </View>
           ) : null}
           <AppButton
+            icon="chart-line"
             onPress={() => router.push('/(tabs)/progress')}
             title="View progress"
             variant="ghost"
@@ -708,9 +780,9 @@ export default function RecordScreen() {
       <AppText muted variant="caption">
         Location is used only while this screen is active. Leaving the
         foreground pauses tracking; force-closing the app may lose an
-        unfinished session. Coordinates stay on this device; HealthSync
-        receives summary metrics only. GPS does not independently verify an
-        activity.
+        unfinished session. Your time, distance, and route are saved to
+        your private history so your map can be shown. GPS does not
+        independently verify an activity.
       </AppText>
 
       <Modal
@@ -786,10 +858,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   duration: {
-    fontSize: 64,
+    fontSize: 44,
     fontVariant: ['tabular-nums'],
     fontWeight: '800',
-    lineHeight: 72,
+    lineHeight: 52,
+  },
+  summary: {
+    gap: 4,
+    padding: 12,
   },
   tileRow: {
     flexDirection: 'row',

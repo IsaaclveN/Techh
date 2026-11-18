@@ -31,3 +31,26 @@ export function formatAveragePace(
 
   return `${minutes}:${seconds.toString().padStart(2, '0')} / km`;
 }
+
+export function formatAverageSpeed(distanceMeters: number, durationSeconds: number): string | null {
+  if (distanceMeters < 30 || durationSeconds < 10) {
+    return null;
+  }
+
+  return `${((distanceMeters / 1000) / (durationSeconds / 3600)).toFixed(1)} km/h`;
+}
+
+export function describePace(distanceMeters: number, durationSeconds: number): string | null {
+  if (distanceMeters < 30 || durationSeconds < 10) {
+    return null;
+  }
+
+  const kmh = (distanceMeters / 1000) / (durationSeconds / 3600);
+
+  if (kmh < 4) return 'Slow stroll';
+  if (kmh < 6) return 'Easy walk';
+  if (kmh < 7.5) return 'Brisk walk';
+  if (kmh < 9) return 'Easy jog';
+
+  return 'Fast run';
+}

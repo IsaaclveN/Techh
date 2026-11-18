@@ -173,7 +173,7 @@ export default function WorkoutScreen() {
     return (
       <Screen>
         <ScreenHeader
-          subtitle="Pick a guided routine — the timer walks you through each exercise with rest in between"
+          subtitle="Guided routines with automatic timers and rest."
           title="Workout library"
         />
         {ROUTINES.map((candidate) => (

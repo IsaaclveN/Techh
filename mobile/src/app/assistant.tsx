@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -42,8 +41,8 @@ export default function AssistantScreen() {
       id: 'welcome',
       role: 'assistant',
       text:
-        'Hi! I can set a goal, suggest food after a workout, give workout ideas, '
-        + 'or show your streak and level. What do you need?',
+        'Hi! I can set goals, suggest food and workouts, or check your streak and level. '
+        + 'What do you need?',
     },
   ]);
   const [input, setInput] = useState('');
@@ -90,7 +89,7 @@ export default function AssistantScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
       style={[styles.screen, { backgroundColor: theme.colors.background }]}
     >
       <View
@@ -125,6 +124,7 @@ export default function AssistantScreen() {
       <FlatList
         contentContainerStyle={styles.list}
         data={messages}
+        keyboardShouldPersistTaps="handled"
         keyExtractor={(item) => item.id}
         ref={listRef}
         renderItem={({ item }) => (
@@ -174,6 +174,7 @@ export default function AssistantScreen() {
         <TextInput
           accessibilityLabel="Message HealthSync assistant"
           onChangeText={setInput}
+          onFocus={() => requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }))}
           onSubmitEditing={() => void send(input)}
           placeholder="Ask HealthSync…"
           placeholderTextColor={theme.colors.muted}
@@ -236,6 +237,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
   },
-  input: { flex: 1, fontSize: 15, paddingVertical: 8 },
+  input: { flex: 1, fontFamily: 'PlusJakartaSans_400Regular', fontSize: 15, paddingVertical: 8 },
   sendButton: { alignItems: 'center', borderRadius: 999, height: 40, justifyContent: 'center', width: 40 },
 });

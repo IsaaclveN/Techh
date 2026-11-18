@@ -83,7 +83,7 @@ export default function MealLogScreen() {
   return (
     <Screen>
       <ScreenHeader
-        subtitle="Write what you ate — HealthSync figures out the meal type, items, and tags"
+        subtitle="Log what you ate in your own words."
         title="Log a meal"
       />
 

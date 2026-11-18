@@ -94,6 +94,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    fontFamily: 'PlusJakartaSans_400Regular',
     fontSize: 16,
     minHeight: 50,
     paddingHorizontal: 14,

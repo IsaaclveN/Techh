@@ -61,7 +61,7 @@ export default function PermissionsScreen() {
   return (
     <Screen>
       <AuthHeader
-        subtitle="HealthSync needs a few permissions to work properly. You can change these later in your device settings."
+        subtitle="HealthSync needs a few permissions. You can change them anytime in settings."
         title="App permissions"
       />
       <Card style={styles.card}>

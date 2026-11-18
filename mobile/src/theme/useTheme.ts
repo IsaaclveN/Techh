@@ -13,7 +13,7 @@ import {
 
 export function useTheme() {
   const systemScheme = useColorScheme();
-  const preference = useContext(ThemePreferenceContext)?.preference ?? 'system';
+  const preference = useContext(ThemePreferenceContext)?.preference ?? 'light';
   const mode =
     preference === 'system'
       ? systemScheme === 'dark'

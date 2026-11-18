@@ -11,6 +11,7 @@ import {
 } from 'react';
 import {
   Animated,
+  Appearance,
   Easing,
   Image,
   StyleSheet,
@@ -42,7 +43,7 @@ function isThemePreference(value: string | null): value is ThemePreference {
 }
 
 export function ThemeProvider({ children }: PropsWithChildren) {
-  const [preference, setPreferenceState] = useState<ThemePreference>('system');
+  const [preference, setPreferenceState] = useState<ThemePreference>('light');
   const [snapshot, setSnapshot] = useState<string | null>(null);
   const shotRef = useRef<ViewShotRef>(null);
   const [fade] = useState(() => new Animated.Value(0));
@@ -62,6 +63,10 @@ export function ThemeProvider({ children }: PropsWithChildren) {
       isActive = false;
     };
   }, []);
+
+  useEffect(() => {
+    Appearance.setColorScheme(preference === 'system' ? 'unspecified' : preference);
+  }, [preference]);
 
   const applyPreference = useCallback((nextPreference: ThemePreference) => {
     setPreferenceState(nextPreference);

@@ -30,21 +30,17 @@ function sharePace(distanceMeters: number, durationSeconds: number): string | nu
   const minutes = Math.floor(secondsPerKilometer / 60);
   const seconds = Math.floor(secondsPerKilometer % 60);
 
-  return `${minutes}:${seconds.toString().padStart(2, '0')} / km`;
+  return `${minutes}:${seconds.toString().padStart(2, '0')} min/km`;
 }
 
 export function buildActivityShareText(activity: ActivityRecord): string {
   const kind = activity.activity_type === 'walking' ? 'walk' : 'jog';
-  const parts = [
-    `I just finished a ${shareDistance(activity.distance_m)} ${kind} in ${shareMinutes(activity.duration_seconds)} with HealthSync!`,
-  ];
   const pace = sharePace(activity.distance_m, activity.duration_seconds);
+  const summary = `${shareDistance(activity.distance_m)} ${kind} in ${shareMinutes(activity.duration_seconds)}`;
 
-  if (pace) {
-    parts.push(`Pace: ${pace}.`);
-  }
-
-  return parts.join(' ');
+  return pace
+    ? `Just finished a ${summary}. Average pace ${pace}. Tracked with HealthSync.`
+    : `Just finished a ${summary}. Tracked with HealthSync.`;
 }
 
 export function buildStreakShareText(streakDays: number): string {

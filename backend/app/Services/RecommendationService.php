@@ -9,19 +9,7 @@ use App\Services\Ml\KMeansClusterer;
 use App\Services\Ml\LinearTrend;
 use Illuminate\Support\Collection;
 
-/**
- * Produces personalized, non-diagnostic wellness recommendations from the
- * authenticated user's own saved activities.
- *
- * ML components:
- *  - k-means clustering over session [duration, distance] feature vectors to
- *    infer the user's typical session pattern (unsupervised, deterministic).
- *  - least-squares regression over weekly active minutes to estimate trend.
- *
- * The ML output selects and fills evidence-based recommendation templates.
- * Recommendations are general wellness guidance, not medical advice, and are
- * only produced once enough personal data exists to support them.
- */
+/** Personalized wellness recommendations: k-means session clustering + weekly trend. */
 class RecommendationService
 {
     public function __construct(
@@ -209,9 +197,7 @@ class RecommendationService
     }
 
     /**
-     * Hydration guidance derived from the user's most recent saved session.
-     * Roughly 500 ml per 30 minutes of activity is a commonly cited general
-     * guideline for moderate exercise — wellness guidance, not medical advice.
+     * Hydration guidance from the latest session (~500 ml per 30 min).
      *
      * @param  Collection<int, Activity>  $activities
      * @return array<string, string>
