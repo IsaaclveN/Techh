@@ -1,5 +1,6 @@
+import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Polyline as SvgPolyline } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
@@ -11,7 +12,8 @@ export type RoutePoint = {
 };
 
 const TILE_PX = 256;
-const TILE_URL = 'https://tile.openstreetmap.org';
+const TILE_URL = 'https://basemaps.cartocdn.com/light_all';
+const TILE_HEADERS = { 'User-Agent': 'HealthSync/1.0 (https://healthsync.petcareplus.tech)' };
 const MIN_ZOOM = 5;
 const MAX_ZOOM = 18;
 const GRID_STEP = 20;
@@ -127,8 +129,9 @@ export function RouteMap({
           <>
             {tiles.map((tile) => (
               <Image
+                cachePolicy="disk"
                 key={tile.key}
-                source={{ uri: `${TILE_URL}/${tile.key}.png` }}
+                source={{ headers: TILE_HEADERS, uri: `${TILE_URL}/${tile.key}.png` }}
                 style={[
                   styles.tile,
                   {
@@ -164,7 +167,7 @@ export function RouteMap({
               )}
             </Svg>
             <AppText style={styles.attribution} variant="caption">
-              © OpenStreetMap
+              © OSM · CARTO
             </AppText>
           </>
         ) : null}
