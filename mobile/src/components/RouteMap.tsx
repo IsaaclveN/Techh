@@ -1,9 +1,8 @@
-import Constants from 'expo-constants';
-import { useEffect, useRef } from 'react';
-import type MapView from 'react-native-maps';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Polyline as SvgPolyline } from 'react-native-svg';
 
+import { AppText } from '@/components/AppText';
 import { useTheme } from '@/theme/useTheme';
 
 export type RoutePoint = {
@@ -11,20 +10,40 @@ export type RoutePoint = {
   longitude: number;
 };
 
-const EDGE_PADDING = { top: 24, right: 24, bottom: 24, left: 24 };
+const TILE_PX = 256;
+const TILE_URL = 'https://tile.openstreetmap.org';
+const MIN_ZOOM = 5;
+const MAX_ZOOM = 18;
 const GRID_STEP = 20;
+const MAP_PAD = 18;
 
-// Expo Go does not bundle the native maps module, so it is loaded lazily.
-type MapsModule = typeof import('react-native-maps');
-let maps: MapsModule | null = null;
+function lonToTileX(lon: number, zoom: number): number {
+  return ((lon + 180) / 360) * 2 ** zoom;
+}
 
-if (Constants.appOwnership !== 'expo') {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    maps = require('react-native-maps') as MapsModule;
-  } catch {
-    maps = null;
+function latToTileY(lat: number, zoom: number): number {
+  const rad = (lat * Math.PI) / 180;
+  return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * 2 ** zoom;
+}
+
+function fitZoom(
+  minLng: number,
+  minLat: number,
+  maxLng: number,
+  maxLat: number,
+  width: number,
+  height: number,
+): number {
+  for (let z = MAX_ZOOM; z > MIN_ZOOM; z -= 1) {
+    const spanX = (lonToTileX(maxLng, z) - lonToTileX(minLng, z)) * TILE_PX;
+    const spanY = (latToTileY(minLat, z) - latToTileY(maxLat, z)) * TILE_PX;
+
+    if (spanX <= width - MAP_PAD * 2 && spanY <= height - MAP_PAD * 2) {
+      return z;
+    }
   }
+
+  return MIN_ZOOM;
 }
 
 export function RouteMap({
@@ -45,17 +64,7 @@ export function RouteMap({
   useRealMap?: boolean;
 }) {
   const theme = useTheme();
-  const mapRef = useRef<MapView | null>(null);
-  const pointCount = points.length;
-
-  useEffect(() => {
-    if (live && pointCount >= 2) {
-      mapRef.current?.fitToCoordinates(points, {
-        animated: false,
-        edgePadding: EDGE_PADDING,
-      });
-    }
-  }, [live, pointCount, points]);
+  const [width, setWidth] = useState(0);
 
   if (points.length < 2) {
     return null;
@@ -63,69 +72,106 @@ export function RouteMap({
 
   const start = points[0];
   const end = points[points.length - 1];
-  const NativeMap = maps?.default;
-
-  if (useRealMap && NativeMap && maps) {
-    const { Marker, Polyline, UrlTile } = maps;
-
-    return (
-      <View
-        accessibilityLabel={`Route map with ${points.length} GPS points`}
-        style={[styles.frame, { backgroundColor: backgroundColor ?? theme.colors.surfaceMuted, height }]}
-      >
-        <NativeMap
-          initialRegion={{
-            latitude: start.latitude,
-            longitude: start.longitude,
-            latitudeDelta: 0.01,
-            longitudeDelta: 0.01,
-          }}
-          loadingEnabled
-          loadingIndicatorColor={theme.colors.primary}
-          mapType="standard"
-          onMapReady={() => {
-            mapRef.current?.fitToCoordinates(points, {
-              animated: false,
-              edgePadding: EDGE_PADDING,
-            });
-          }}
-          pitchEnabled={false}
-          ref={mapRef}
-          rotateEnabled={false}
-          scrollEnabled={false}
-          style={StyleSheet.absoluteFill}
-          toolbarEnabled={false}
-          zoomControlEnabled={false}
-          zoomEnabled={false}
-          zoomTapEnabled={false}
-        >
-          <UrlTile maximumZ={19} tileSize={256} urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
-          <Polyline
-            coordinates={points}
-            lineCap="round"
-            lineJoin="round"
-            strokeColor={strokeColor ?? theme.colors.primaryText}
-            strokeWidth={5}
-          />
-          <Marker coordinate={start} pinColor={theme.colors.success} title="Start" />
-          {live ? (
-            <Marker anchor={{ x: 0.5, y: 0.5 }} coordinate={end} title="You are here">
-              <View style={[styles.currentDot, { borderColor: theme.colors.surface }]} />
-            </Marker>
-          ) : (
-            <Marker coordinate={end} pinColor={theme.colors.danger} title="Finish" />
-          )}
-        </NativeMap>
-      </View>
-    );
-  }
-
+  const lineColor = strokeColor ?? theme.colors.primaryText;
   const lats = points.map((p) => p.latitude);
   const lngs = points.map((p) => p.longitude);
   const minLat = Math.min(...lats);
   const maxLat = Math.max(...lats);
   const minLng = Math.min(...lngs);
   const maxLng = Math.max(...lngs);
+
+  if (useRealMap) {
+    const zoom = width > 0 ? fitZoom(minLng, minLat, maxLng, maxLat, width, height) : 0;
+    const centerX = width > 0 ? (lonToTileX(minLng, zoom) + lonToTileX(maxLng, zoom)) / 2 : 0;
+    const centerY = width > 0 ? (latToTileY(minLat, zoom) + latToTileY(maxLat, zoom)) / 2 : 0;
+    const maxTile = 2 ** zoom - 1;
+    const tiles: { key: string; tx: number; ty: number }[] = [];
+
+    if (width > 0) {
+      const xStart = Math.max(0, Math.floor(centerX - width / 2 / TILE_PX));
+      const xEnd = Math.min(maxTile, Math.floor(centerX + width / 2 / TILE_PX));
+      const yStart = Math.max(0, Math.floor(centerY - height / 2 / TILE_PX));
+      const yEnd = Math.min(maxTile, Math.floor(centerY + height / 2 / TILE_PX));
+
+      for (let tx = xStart; tx <= xEnd; tx += 1) {
+        for (let ty = yStart; ty <= yEnd; ty += 1) {
+          tiles.push({ key: `${zoom}/${tx}/${ty}`, tx, ty });
+        }
+      }
+    }
+
+    const toPx = (p: RoutePoint) => ({
+      x: (lonToTileX(p.longitude, zoom) - centerX) * TILE_PX + width / 2,
+      y: (latToTileY(p.latitude, zoom) - centerY) * TILE_PX + height / 2,
+    });
+
+    const polyline = points
+      .map((p) => {
+        const q = toPx(p);
+        return `${q.x.toFixed(1)},${q.y.toFixed(1)}`;
+      })
+      .join(' ');
+    const s = toPx(start);
+    const e = toPx(end);
+
+    return (
+      <View
+        accessibilityLabel={`Route map with ${points.length} GPS points`}
+        onLayout={(event) => setWidth(Math.round(event.nativeEvent.layout.width))}
+        style={[
+          styles.frame,
+          { backgroundColor: backgroundColor ?? theme.colors.surfaceMuted, height },
+        ]}
+      >
+        {width > 0 ? (
+          <>
+            {tiles.map((tile) => (
+              <Image
+                key={tile.key}
+                source={{ uri: `${TILE_URL}/${tile.key}.png` }}
+                style={[
+                  styles.tile,
+                  {
+                    left: (tile.tx - centerX) * TILE_PX + width / 2,
+                    top: (tile.ty - centerY) * TILE_PX + height / 2,
+                  },
+                ]}
+              />
+            ))}
+            <Svg height={height} style={StyleSheet.absoluteFill} width={width}>
+              <SvgPolyline
+                fill="none"
+                points={polyline}
+                stroke={lineColor}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={5}
+              />
+              <Circle cx={s.x} cy={s.y} fill={theme.colors.success} r={6} />
+              {live ? (
+                <>
+                  <Circle
+                    cx={e.x}
+                    cy={e.y}
+                    fill="#2563EB"
+                    r={8}
+                    stroke="#FFFFFF"
+                    strokeWidth={3}
+                  />
+                </>
+              ) : (
+                <Circle cx={e.x} cy={e.y} fill={theme.colors.danger} r={6} />
+              )}
+            </Svg>
+            <AppText style={styles.attribution} variant="caption">
+              © OpenStreetMap
+            </AppText>
+          </>
+        ) : null}
+      </View>
+    );
+  }
+
   const latSpan = Math.max(1e-9, maxLat - minLat);
   const lngSpan = Math.max(1e-9, maxLng - minLng);
   const pad = 14;
@@ -157,7 +203,7 @@ export function RouteMap({
         <SvgPolyline
           fill="none"
           points={polylinePoints}
-          stroke={strokeColor ?? theme.colors.primaryText}
+          stroke={lineColor}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth={4}
@@ -170,16 +216,21 @@ export function RouteMap({
 }
 
 const styles = StyleSheet.create({
-  currentDot: {
-    backgroundColor: '#2563EB',
-    borderRadius: 9,
-    borderWidth: 3,
-    height: 18,
-    width: 18,
+  attribution: {
+    bottom: 3,
+    color: '#334155',
+    fontSize: 9,
+    position: 'absolute',
+    right: 5,
   },
   frame: {
     borderRadius: 12,
     overflow: 'hidden',
     width: '100%',
+  },
+  tile: {
+    height: TILE_PX,
+    position: 'absolute',
+    width: TILE_PX,
   },
 });

@@ -65,7 +65,11 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    Appearance.setColorScheme(preference === 'system' ? 'unspecified' : preference);
+    try {
+      Appearance.setColorScheme(preference === 'system' ? 'unspecified' : preference);
+    } catch {
+      // Some Android versions do not support overriding the color scheme.
+    }
   }, [preference]);
 
   const applyPreference = useCallback((nextPreference: ThemePreference) => {
