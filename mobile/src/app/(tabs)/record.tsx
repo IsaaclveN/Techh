@@ -592,7 +592,7 @@ export default function RecordScreen() {
             <AppText variant="subtitle">Your path so far</AppText>
           </View>
           {routePoints.length >= 2 ? (
-            <RouteMap height={180} live points={routePoints} useRealMap />
+            <RouteMap height={180} live points={routePoints} />
           ) : (
             <AppText muted variant="caption">
               Your route will appear here once you start moving.
@@ -704,7 +704,7 @@ export default function RecordScreen() {
                   {`${shownType === 'walking' ? 'Walking' : 'Jogging'} · ${formatDistance(displayDistance)} · ${formatDuration(displayDuration)}`}
                 </AppText>
               </View>
-              <RouteMap height={180} points={resultRoute} useRealMap />
+              <RouteMap height={180} points={resultRoute} />
               <AppText muted variant="caption">
                 Green pin = start · Red pin = finish · Line = your GPS route
               </AppText>

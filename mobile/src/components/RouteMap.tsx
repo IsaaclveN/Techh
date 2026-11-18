@@ -212,7 +212,11 @@ export function RouteMap({
           strokeWidth={4}
         />
         <Circle cx={s.x} cy={s.y} fill={theme.colors.success} r={5} />
-        <Circle cx={e.x} cy={e.y} fill={theme.colors.danger} r={5} />
+        {live ? (
+          <Circle cx={e.x} cy={e.y} fill="#2563EB" r={7} stroke="#FFFFFF" strokeWidth={2.5} />
+        ) : (
+          <Circle cx={e.x} cy={e.y} fill={theme.colors.danger} r={5} />
+        )}
       </Svg>
     </View>
   );

@@ -91,7 +91,7 @@ export function ActivityCard({ activity }: { activity: ActivityRecord }) {
         </Pressable>
       </View>
       {activity.route && activity.route.length >= 2 ? (
-        <RouteMap height={120} points={activity.route} useRealMap />
+        <RouteMap height={120} points={activity.route} />
       ) : null}
     </Card>
   );
