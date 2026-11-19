@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\HealthRecordController;
 use App\Http\Controllers\Api\Mobile\MobileAuthController;
 use App\Http\Controllers\Api\Mobile\MobilePasswordResetController;
+use App\Http\Controllers\Api\Mobile\MobileSocialAuthController;
 use App\Http\Controllers\Api\Mobile\MobileVerificationController;
 use App\Http\Controllers\Api\Mobile\ProfileController;
 use App\Http\Controllers\Api\RecommendationController;
@@ -60,6 +61,12 @@ Route::prefix('mobile')->group(function () {
 
     Route::post('/password/forgot', [MobilePasswordResetController::class, 'forgot'])
         ->middleware('throttle:auth-login');
+
+    Route::get('/auth/{provider}/redirect', [MobileSocialAuthController::class, 'redirect'])
+        ->middleware('throttle:30,1');
+
+    Route::get('/auth/{provider}/callback', [MobileSocialAuthController::class, 'callback'])
+        ->middleware('throttle:30,1');
 
     Route::post('/password/reset', [MobilePasswordResetController::class, 'reset'])
         ->middleware('throttle:auth-login');

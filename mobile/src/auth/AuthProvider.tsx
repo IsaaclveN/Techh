@@ -9,9 +9,13 @@ import {
   type PropsWithChildren,
 } from 'react';
 import * as SecureStore from 'expo-secure-store';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 
 import { api, AUTH_TOKEN_KEY, setUnauthorizedHandler } from '@/api/client';
 import type { AuthResponse, MobileUser, ProfileResponse, VerifyEmailResponse } from '@/api/types';
+
+export type SocialProvider = 'google' | 'facebook';
 
 export type SignUpDetails = {
   name: string;
@@ -30,6 +34,8 @@ type AuthContextValue = {
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<boolean>;
   signUp: (details: SignUpDetails) => Promise<boolean>;
+  signInWithSocial: (provider: SocialProvider) => Promise<boolean>;
+  completeSocialSignIn: (token: string) => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   resendVerificationCode: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -111,6 +117,41 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return response.data.data.requires_verification === true;
   }, []);
 
+  const completeSocialSignIn = useCallback(
+    async (nextToken: string) => {
+      await SecureStore.setItemAsync(AUTH_TOKEN_KEY, nextToken);
+      setToken(nextToken);
+      const response = await api.get<ProfileResponse>('/mobile/profile');
+      setUser(response.data.data);
+      queryClient.setQueryData(['mobileProfile'], response.data.data);
+    },
+    [queryClient],
+  );
+
+  const signInWithSocial = useCallback(
+    async (provider: SocialProvider) => {
+      const returnUri = Linking.createURL('oauth-complete');
+      const startUrl = `${process.env.EXPO_PUBLIC_API_URL}/mobile/auth/${provider}/redirect?return_uri=${encodeURIComponent(returnUri)}`;
+      const result = await WebBrowser.openAuthSessionAsync(startUrl, returnUri);
+
+      if (result.type !== 'success') {
+        return false;
+      }
+
+      const params = Linking.parse(result.url).queryParams ?? {};
+      if (typeof params.error === 'string' && params.error) {
+        throw new Error(params.error);
+      }
+      if (typeof params.token !== 'string' || !params.token) {
+        throw new Error('Sign-in did not complete. Try again.');
+      }
+
+      await completeSocialSignIn(params.token);
+      return true;
+    },
+    [completeSocialSignIn],
+  );
+
   const verifyEmail = useCallback(async (code: string) => {
     const response = await api.post<VerifyEmailResponse>('/mobile/email/verify', { code });
     setUser(response.data.data.user);
@@ -143,13 +184,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
       isLoading,
       signIn,
       signUp,
+      signInWithSocial,
+      completeSocialSignIn,
       verifyEmail,
       resendVerificationCode,
       signOut,
       deleteAccount,
       updateUser: setUser,
     }),
-    [token, user, isLoading, signIn, signUp, verifyEmail, resendVerificationCode, signOut, deleteAccount],
+    [token, user, isLoading, signIn, signUp, signInWithSocial, completeSocialSignIn, verifyEmail, resendVerificationCode, signOut, deleteAccount],
   );
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;

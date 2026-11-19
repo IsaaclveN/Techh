@@ -12,6 +12,7 @@ import { DatePickerField } from '@/components/DatePickerField';
 import { InlineMessage } from '@/components/InlineMessage';
 import { PasswordField } from '@/components/PasswordField';
 import { Screen } from '@/components/Screen';
+import { SocialAuthButtons } from '@/components/SocialAuthButtons';
 import { TextField } from '@/components/TextField';
 import { useTheme } from '@/theme/useTheme';
 import { ageFromDate, parseApiDate } from '@/utils/date';
@@ -295,6 +296,7 @@ export default function RegisterScreen() {
         size="lg"
         title="Create account"
       />
+      <SocialAuthButtons />
       <View style={styles.footer}>
         <AppText muted>Already have an account?</AppText>
         <Link href="/(auth)/login" asChild>
