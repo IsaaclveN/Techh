@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AppState, Modal, Share, StyleSheet, View } from 'react-native';
 
-import { api } from '@/api/client';
+import { api, clampActivityWindow } from '@/api/client';
 import type { ActivityRecord, ActivityResponse, ActivityType } from '@/api/types';
 import { getActivitySaveErrorMessage } from '@/activities/activityErrors';
 import { requestForegroundLocationAccess } from '@/activities/locationAccess';
@@ -38,7 +38,12 @@ import {
   formatDistance,
   formatDuration,
 } from '@/activities/format';
-import { computeCelebration, type Celebration } from '@/activities/achievements';
+import {
+  computeCelebration,
+  computeLevelProgress,
+  computeStreaks,
+  type Celebration,
+} from '@/activities/achievements';
 import { buildActivityShareText } from '@/activities/share';
 import { CelebrationCard } from '@/components/CelebrationCard';
 import { ShareCard } from '@/components/ShareCard';
@@ -433,8 +438,14 @@ export default function RecordScreen() {
       setMessage(null);
 
       try {
+        const timestamps = clampActivityWindow(
+          finishedActivity.started_at,
+          finishedActivity.ended_at,
+          finishedActivity.duration_seconds,
+        );
         const response = await api.post<ActivityResponse>('/activities', {
           ...finishedActivity,
+          ...timestamps,
           source: 'gps',
         });
 
@@ -473,6 +484,12 @@ export default function RecordScreen() {
   const resultRoute = [savedActivity?.route, finishedActivity?.route].find(
     (route) => route !== undefined && route !== null && route.length >= 2,
   );
+  const cachedActivities = queryClient.getQueryData<ActivityRecord[]>(['activities']) ?? [];
+  const activitiesWithSaved = savedActivity
+    ? [savedActivity, ...cachedActivities.filter((item) => item.id !== savedActivity.id)]
+    : cachedActivities;
+  const shareStreakDays = savedActivity ? computeStreaks(activitiesWithSaved).currentStreakDays : 0;
+  const shareLevelTitle = savedActivity ? computeLevelProgress(activitiesWithSaved).title : undefined;
   const stateBadge = {
     recording: { label: 'Recording', tone: 'success', icon: 'record-circle' },
     paused: { label: 'Paused', tone: 'warning', icon: 'pause-circle' },
@@ -599,7 +616,7 @@ export default function RecordScreen() {
             </AppText>
           )}
           <AppText muted variant="caption">
-            Blue dot = your current position · Green pin = where you started
+            Blue dot = your current position · Green dot = where you started
           </AppText>
         </Card>
       ) : null}
@@ -664,6 +681,20 @@ export default function RecordScreen() {
 
       {recorderState === 'finished' ? (
         <View style={styles.controls}>
+          {resultRoute ? (
+            <Card>
+              <View style={{ gap: 2 }}>
+                <AppText muted variant="caption">Summary</AppText>
+                <AppText variant="subtitle">
+                  {`${shownType === 'walking' ? 'Walking' : 'Jogging'} · ${formatDistance(displayDistance)} · ${formatDuration(displayDuration)}`}
+                </AppText>
+              </View>
+              <RouteMap height={180} points={resultRoute} />
+              <AppText muted variant="caption">
+                Green dot = start · Red dot = finish · Line = your GPS route
+              </AppText>
+            </Card>
+          ) : null}
           <AppText muted>Review your summary, then save it to your private history.</AppText>
           <AppButton
             icon="content-save-outline"
@@ -706,7 +737,7 @@ export default function RecordScreen() {
               </View>
               <RouteMap height={180} points={resultRoute} />
               <AppText muted variant="caption">
-                Green pin = start · Red pin = finish · Line = your GPS route
+                Green dot = start · Red dot = finish · Line = your GPS route
               </AppText>
             </Card>
           ) : null}
@@ -765,7 +796,12 @@ export default function RecordScreen() {
           </View>
           {savedActivity ? (
             <View style={{ left: -9999, position: 'absolute', top: 0 }}>
-              <ShareCard ref={shareCardRef} activity={savedActivity} />
+              <ShareCard
+                ref={shareCardRef}
+                activity={savedActivity}
+                levelTitle={shareLevelTitle}
+                streakDays={shareStreakDays}
+              />
             </View>
           ) : null}
           <AppButton
@@ -778,11 +814,8 @@ export default function RecordScreen() {
       ) : null}
 
       <AppText muted variant="caption">
-        Location is used only while this screen is active. Leaving the
-        foreground pauses tracking; force-closing the app may lose an
-        unfinished session. Your time, distance, and route are saved to
-        your private history so your map can be shown. GPS does not
-        independently verify an activity.
+        GPS runs while this screen stays open. Saved routes and stats stay
+        private to your account.
       </AppText>
 
       <Modal

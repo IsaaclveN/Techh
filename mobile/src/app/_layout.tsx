@@ -7,6 +7,7 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Redirect, Stack, useSegments } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
@@ -17,6 +18,8 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { useTheme } from '@/theme/useTheme';
 import { hasSeenPermissionsIntro, onPermissionsIntroMarked } from '@/utils/permissionsGate';
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function RootNavigator() {
   const { isLoading, token, user } = useAuth();
@@ -93,14 +96,27 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
+  const [fontTimedOut, setFontTimedOut] = useState(false);
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
     PlusJakartaSans_800ExtraBold,
   });
+  const ready = fontsLoaded || Boolean(fontError) || fontTimedOut;
 
-  if (!fontsLoaded && !fontError) {
+  useEffect(() => {
+    const timer = setTimeout(() => setFontTimedOut(true), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (ready) {
+      void SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [ready]);
+
+  if (!ready) {
     return null;
   }
 

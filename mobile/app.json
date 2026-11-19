@@ -42,7 +42,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "HealthSync uses location only while you record a walk or jog. Location points stay on your device; only activity summary metrics are saved.",
+          "locationWhenInUsePermission": "HealthSync uses your location while recording walks and jogs to measure distance and draw your route.",
           "locationAlwaysPermission": false,
           "locationAlwaysAndWhenInUsePermission": false,
           "locationFullAccuracyPermission": false,
@@ -55,8 +55,7 @@
       ],
       "expo-secure-store",
       "@react-native-community/datetimepicker",
-      "expo-sharing",
-      "expo-image"
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

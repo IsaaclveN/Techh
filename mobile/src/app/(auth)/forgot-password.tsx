@@ -165,6 +165,9 @@ export default function ForgotPasswordScreen() {
             }}
             value={passwordConfirmation}
           />
+          <AppText muted variant="caption">
+            Use at least 8 characters with uppercase, lowercase, number, and symbol.
+          </AppText>
           <AppButton
             disabled={code.length !== 6 || password.length === 0}
             loading={isSubmitting}

@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -33,6 +34,7 @@ const SUGGESTIONS = [
 export default function AssistantScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const idRef = useRef(0);
@@ -70,9 +72,15 @@ export default function AssistantScreen() {
     setMessages((current) => [...current, userMessage]);
 
     try {
-      const response = await api.post<{ data: { reply: string } }>('/assistant/message', {
+      const response = await api.post<{
+        data: { reply: string; action?: { type?: string } | null };
+      }>('/assistant/message', {
         message: trimmed,
       });
+
+      if (response.data.data.action?.type === 'goal_created') {
+        void queryClient.invalidateQueries({ queryKey: ['goals'] });
+      }
 
       idRef.current += 1;
       setMessages((current) => [
@@ -126,6 +134,15 @@ export default function AssistantScreen() {
         data={messages}
         keyboardShouldPersistTaps="handled"
         keyExtractor={(item) => item.id}
+        ListFooterComponent={
+          sending ? (
+            <View style={[styles.bubble, styles.assistantBubble, { backgroundColor: theme.colors.surface }]}>
+              <AppText muted variant="caption">
+                Typing…
+              </AppText>
+            </View>
+          ) : undefined
+        }
         ref={listRef}
         renderItem={({ item }) => (
           <View

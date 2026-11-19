@@ -11,7 +11,6 @@ import {
 } from 'react';
 import {
   Animated,
-  Appearance,
   Easing,
   Image,
   StyleSheet,
@@ -63,14 +62,6 @@ export function ThemeProvider({ children }: PropsWithChildren) {
       isActive = false;
     };
   }, []);
-
-  useEffect(() => {
-    try {
-      Appearance.setColorScheme(preference === 'system' ? 'unspecified' : preference);
-    } catch {
-      // Some Android versions do not support overriding the color scheme.
-    }
-  }, [preference]);
 
   const applyPreference = useCallback((nextPreference: ThemePreference) => {
     setPreferenceState(nextPreference);

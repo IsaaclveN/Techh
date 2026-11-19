@@ -22,6 +22,9 @@ type DatePickerFieldProps = {
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  minimumDate?: Date;
+  maximumDate?: Date;
+  defaultDate?: Date;
 };
 
 export function DatePickerField({
@@ -29,15 +32,20 @@ export function DatePickerField({
   value,
   onChange,
   error,
+  minimumDate: customMinimumDate,
+  maximumDate: customMaximumDate,
+  defaultDate,
 }: DatePickerFieldProps) {
   const theme = useTheme();
-  const [iosPickerVisible, setIosPickerVisible] = useState(false);
-  const [iosDate, setIosDate] = useState(
-    value ? parseApiDate(value) : dateYearsAgo(30),
+  const minimumDate = customMinimumDate ?? dateYearsAgo(profileRules.maxAge);
+  const maximumDate = customMaximumDate ?? dateYearsAgo(profileRules.minAge);
+  const fallbackDate = defaultDate ?? dateYearsAgo(30);
+  const rawDate = value ? parseApiDate(value) : fallbackDate;
+  const selectedDate = new Date(
+    Math.min(maximumDate.getTime(), Math.max(minimumDate.getTime(), rawDate.getTime())),
   );
-  const minimumDate = dateYearsAgo(profileRules.maxAge);
-  const maximumDate = dateYearsAgo(profileRules.minAge);
-  const selectedDate = value ? parseApiDate(value) : dateYearsAgo(30);
+  const [iosPickerVisible, setIosPickerVisible] = useState(false);
+  const [iosDate, setIosDate] = useState(selectedDate);
 
   function openPicker() {
     if (Platform.OS === 'android') {

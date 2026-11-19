@@ -15,6 +15,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { SectionHeader } from '@/components/SectionHeader';
 import { StatusPill } from '@/components/StatusPill';
 import { TextField } from '@/components/TextField';
+import { formatDateForApi } from '@/utils/date';
 
 type MealParseResult = {
   meal_type: string;
@@ -60,10 +61,9 @@ export default function MealLogScreen() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const now = new Date();
       const payload: HealthRecordPayload = {
         record_type: 'Diet check-in',
-        record_date: now.toISOString().slice(0, 10),
+        record_date: formatDateForApi(new Date()),
         notes: parsed
           ? `${parsed.meal_type} — ${parsed.items.join(', ')}${
               parsed.tags.length > 0 ? ` [${parsed.tags.join(', ')}]` : ''
@@ -126,10 +126,10 @@ export default function MealLogScreen() {
       <View style={styles.actions}>
         <AppButton
           disabled={text.trim().length === 0 || parseMutation.isPending}
-          icon="brain"
+          icon="silverware-fork-knife"
           loading={parseMutation.isPending}
           onPress={() => parseMutation.mutate()}
-          title="Analyze with NLP"
+          title="Check meal"
         />
         {parsed ? (
           <Card style={styles.resultCard}>
@@ -143,8 +143,8 @@ export default function MealLogScreen() {
             {parsed.items.length > 0 ? (
               <View>
                 <SectionHeader title="Items" />
-                {parsed.items.map((item) => (
-                  <AppText key={item} variant="label">• {item}</AppText>
+                {parsed.items.map((item, index) => (
+                  <AppText key={`${item}-${index}`} variant="label">• {item}</AppText>
                 ))}
               </View>
             ) : null}

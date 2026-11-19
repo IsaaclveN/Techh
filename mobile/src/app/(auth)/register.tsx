@@ -71,6 +71,8 @@ export default function RegisterScreen() {
       errors.email = 'Email is required.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
       errors.email = 'Enter a valid email address.';
+    } else if (!values.email.trim().toLowerCase().endsWith('@gmail.com')) {
+      errors.email = 'Use a valid @gmail.com address.';
     } else if (values.email.trim().length > 255) {
       errors.email = 'Email must be 255 characters or fewer.';
     }
@@ -79,10 +81,11 @@ export default function RegisterScreen() {
       values.password.length < 8 ||
       !/[a-z]/.test(values.password) ||
       !/[A-Z]/.test(values.password) ||
-      !/\d/.test(values.password)
+      !/\d/.test(values.password) ||
+      !/[^A-Za-z0-9]/.test(values.password)
     ) {
       errors.password =
-        'Use at least 8 characters with an uppercase letter, lowercase letter, and number.';
+        'Use at least 8 characters with uppercase, lowercase, number, and symbol.';
     }
 
     if (values.password_confirmation !== values.password) {
@@ -209,8 +212,7 @@ export default function RegisterScreen() {
         value={values.password_confirmation}
       />
       <AppText muted variant="label">
-        Use at least 8 characters with an uppercase letter, lowercase letter,
-        and number.
+        Use at least 8 characters with uppercase, lowercase, number, and symbol.
       </AppText>
       <DatePickerField
         error={fieldErrors.birth_date}

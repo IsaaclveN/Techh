@@ -54,7 +54,10 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.primaryText,
         tabBarInactiveTintColor: theme.colors.muted,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarLabelStyle: {
+          fontFamily: 'PlusJakartaSans_600SemiBold',
+          fontSize: 12,
+        },
         tabBarStyle: {
           backgroundColor: theme.colors.tabBar,
           borderTopWidth: 0,

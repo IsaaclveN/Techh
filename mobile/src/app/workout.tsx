@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { api } from '@/api/client';
+import { api, clampActivityWindow } from '@/api/client';
 import { getErrorMessage } from '@/api/errors';
 import type { ActivityResponse, ActivityType } from '@/api/types';
 import { ROUTINES, routineTotalSeconds, type WorkoutRoutine } from '@/activities/workouts';
@@ -137,15 +137,20 @@ export default function WorkoutScreen() {
     const now = new Date();
     const durationSeconds = routineTotalSeconds(routine);
     const startedAt = new Date(now.getTime() - durationSeconds * 1000);
+    const timestamps = clampActivityWindow(
+      startedAt.toISOString(),
+      now.toISOString(),
+      durationSeconds,
+    );
 
     try {
       const response = await api.post<ActivityResponse>('/activities', {
         activity_type: 'walking' as ActivityType,
         distance_m: 0,
         duration_seconds: durationSeconds,
-        ended_at: now.toISOString(),
+        ended_at: timestamps.ended_at,
         source: 'manual',
-        started_at: startedAt.toISOString(),
+        started_at: timestamps.started_at,
       });
 
       if (response.status === 201) {
@@ -229,6 +234,7 @@ export default function WorkoutScreen() {
             {Math.round(routineTotalSeconds(routine) / 60)} minutes
           </AppText>
           <AppButton
+            disabled={saved}
             icon="content-save-outline"
             loading={saving}
             onPress={() => void saveWorkout()}

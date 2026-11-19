@@ -23,7 +23,7 @@ import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { TextField } from '@/components/TextField';
 import { useTheme } from '@/theme/useTheme';
-import { parseApiDate } from '@/utils/date';
+import { dateYearsAgo, formatDateForApi, parseApiDate } from '@/utils/date';
 
 type RecordForm = {
   record_type: string;
@@ -97,7 +97,10 @@ export default function HealthRecordsScreen() {
   const isSaving = saveMutation.isPending;
 
   function openCreateForm() {
-    setForm(EMPTY_FORM);
+    setForm({
+      ...EMPTY_FORM,
+      record_date: formatDateForApi(new Date()),
+    });
     setFieldErrors({});
     setFormError(null);
     setEditingId('new');
@@ -202,8 +205,11 @@ export default function HealthRecordsScreen() {
             value={form.record_type}
           />
           <DatePickerField
+            defaultDate={new Date()}
             error={fieldErrors.record_date}
             label="Date"
+            maximumDate={new Date()}
+            minimumDate={dateYearsAgo(5)}
             onChange={(value) => updateField('record_date', value)}
             value={form.record_date}
           />

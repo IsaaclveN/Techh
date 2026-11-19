@@ -730,6 +730,9 @@ export default function ProfileScreen() {
               onChangeText={setNewPasswordConfirm}
               value={newPasswordConfirm}
             />
+            <AppText muted variant="caption">
+              Use at least 8 characters with uppercase, lowercase, number, and symbol.
+            </AppText>
             <AppButton
               disabled={!currentPassword || !newPassword}
               loading={isChangingPassword}
