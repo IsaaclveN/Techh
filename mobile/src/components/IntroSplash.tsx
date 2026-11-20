@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { useReducedMotion } from '@/theme/useReducedMotion';
 import { useTheme } from '@/theme/useTheme';
 
 const SHOW_MS = 1500;
@@ -10,6 +11,7 @@ const FADE_MS = 350;
 
 export function IntroSplash() {
   const theme = useTheme();
+  const reduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(true);
   const [overlayOpacity] = useState(() => new Animated.Value(1));
   const [entranceScale] = useState(() => new Animated.Value(0.55));
@@ -19,6 +21,13 @@ export function IntroSplash() {
   const [textShift] = useState(() => new Animated.Value(14));
 
   useEffect(() => {
+    if (reduceMotion) {
+      entranceOpacity.setValue(1);
+      entranceScale.setValue(1);
+      textOpacity.setValue(1);
+      textShift.setValue(0);
+    }
+
     const pulse = Animated.loop(
       Animated.sequence([
         Animated.timing(heartbeat, {
@@ -44,7 +53,7 @@ export function IntroSplash() {
       ]),
     );
 
-    Animated.parallel([
+    if (!reduceMotion) Animated.parallel([
       Animated.timing(entranceOpacity, {
         toValue: 1,
         duration: 280,
@@ -73,7 +82,7 @@ export function IntroSplash() {
         ]),
       ]),
     ]).start();
-    pulse.start();
+    if (!reduceMotion) pulse.start();
 
     const fadeOut = setTimeout(() => {
       Animated.timing(overlayOpacity, {
@@ -87,7 +96,7 @@ export function IntroSplash() {
       clearTimeout(fadeOut);
       pulse.stop();
     };
-  }, [entranceOpacity, entranceScale, heartbeat, overlayOpacity, textOpacity, textShift]);
+  }, [entranceOpacity, entranceScale, heartbeat, overlayOpacity, reduceMotion, textOpacity, textShift]);
 
   if (!visible) {
     return null;

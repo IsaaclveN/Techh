@@ -3,16 +3,23 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable } from 'react-native';
 
 import { useThemePreference } from '@/theme/ThemeProvider';
+import { useReducedMotion } from '@/theme/useReducedMotion';
 import { useTheme } from '@/theme/useTheme';
 
 export function ThemeToggle({ onHero = false }: { onHero?: boolean }) {
   const theme = useTheme();
   const { setPreference } = useThemePreference();
   const isDark = theme.mode === 'dark';
+  const reduceMotion = useReducedMotion();
   const [swap] = useState(() => new Animated.Value(isDark ? 1 : 0));
   const [press] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
+    if (reduceMotion) {
+      swap.setValue(isDark ? 1 : 0);
+      return;
+    }
+
     Animated.spring(swap, {
       toValue: isDark ? 1 : 0,
       useNativeDriver: true,
@@ -20,7 +27,7 @@ export function ThemeToggle({ onHero = false }: { onHero?: boolean }) {
       stiffness: 90,
       mass: 1,
     }).start();
-  }, [isDark, swap]);
+  }, [isDark, reduceMotion, swap]);
 
   const sunStyle = {
     opacity: swap.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),

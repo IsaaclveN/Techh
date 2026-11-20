@@ -2,7 +2,6 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState, type ComponentProps } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   Share,
   StyleSheet,
@@ -25,6 +24,7 @@ import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { GoalCard } from '@/components/GoalCard';
+import { SkeletonCard } from '@/components/Skeleton';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -112,7 +112,6 @@ function GoalActionChip({
 }
 
 export default function ProgressScreen() {
-  const theme = useTheme();
   const activitiesQuery = useActivities();
   const goalsQuery = useGoals();
   const updateGoalMutation = useUpdateGoal();
@@ -173,9 +172,7 @@ export default function ProgressScreen() {
       />
 
       {activitiesQuery.isPending ? (
-        <Card>
-          <ActivityIndicator color={theme.colors.primary} />
-        </Card>
+        <SkeletonCard label="Loading your progress" lines={4} />
       ) : activitiesQuery.isError ? (
         <ErrorState
           isRetrying={activitiesQuery.isFetching}
@@ -226,9 +223,7 @@ export default function ProgressScreen() {
               title="Your goals"
             />
             {goalsQuery.isPending ? (
-              <Card>
-                <AppText muted>Loading your goals…</AppText>
-              </Card>
+              <SkeletonCard label="Loading your goals" lines={2} />
             ) : goalsQuery.isError ? (
               <ErrorState
                 isRetrying={goalsQuery.isFetching}

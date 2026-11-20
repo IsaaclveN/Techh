@@ -10,7 +10,7 @@ import {
 } from '@/activities/achievements';
 import { getSeenAchievementIds } from '@/activities/seenAchievements';
 import { useActivities } from '@/activities/useActivities';
-import { useTheme } from '@/theme/useTheme';
+import { AnimatedTabBar } from '@/components/AnimatedTabBar';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -37,7 +37,6 @@ function icon(outline: IconName, filled: IconName) {
 }
 
 export default function TabsLayout() {
-  const theme = useTheme();
   const activitiesQuery = useActivities();
   const seenQuery = useQuery({
     queryFn: getSeenAchievementIds,
@@ -51,29 +50,10 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
+        animation: 'fade',
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.primaryText,
-        tabBarInactiveTintColor: theme.colors.muted,
-        tabBarLabelStyle: {
-          fontFamily: 'PlusJakartaSans_600SemiBold',
-          fontSize: 12,
-        },
-        tabBarStyle: {
-          backgroundColor: theme.colors.tabBar,
-          borderTopWidth: 0,
-          elevation: 12,
-          minHeight: 64,
-          paddingBottom: 8,
-          paddingTop: 6,
-          shadowColor: theme.colors.shadow,
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: theme.mode === 'light' ? 0.08 : 0.4,
-          shadowRadius: 12,
-        },
-        tabBarItemStyle: {
-          minHeight: theme.minimumTouchTarget,
-        },
       }}
+      tabBar={(props) => <AnimatedTabBar {...props} />}
     >
       <Tabs.Screen
         name="index"

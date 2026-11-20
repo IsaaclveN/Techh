@@ -1,21 +1,10 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import DateTimePicker, {
-  DateTimePickerAndroid,
-} from '@react-native-community/datetimepicker';
-import { useState } from 'react';
-import {
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { useRef, useState, type ComponentRef, type RefObject } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 
-import { AppButton } from '@/components/AppButton';
+import { profileRules } from '@/api/profileRules';
 import { AppText } from '@/components/AppText';
 import { useTheme } from '@/theme/useTheme';
-import { profileRules } from '@/api/profileRules';
-import { formatDateForApi, parseApiDate, dateYearsAgo } from '@/utils/date';
+import { dateYearsAgo } from '@/utils/date';
 
 type DatePickerFieldProps = {
   label: string;
@@ -27,6 +16,20 @@ type DatePickerFieldProps = {
   defaultDate?: Date;
 };
 
+type Parts = { month: string; day: string; year: string };
+
+function toParts(value: string): Parts {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  return match ? { month: match[2], day: match[3], year: match[1] } : { month: '', day: '', year: '' };
+}
+
+function toValue({ month, day, year }: Parts): string {
+  return month.length === 2 && day.length === 2 && year.length === 4
+    ? `${year}-${month}-${day}`
+    : '';
+}
+
 export function DatePickerField({
   label,
   value,
@@ -34,114 +37,114 @@ export function DatePickerField({
   error,
   minimumDate: customMinimumDate,
   maximumDate: customMaximumDate,
-  defaultDate,
 }: DatePickerFieldProps) {
   const theme = useTheme();
-  const minimumDate = customMinimumDate ?? dateYearsAgo(profileRules.maxAge);
-  const maximumDate = customMaximumDate ?? dateYearsAgo(profileRules.minAge);
-  const fallbackDate = defaultDate ?? dateYearsAgo(30);
-  const rawDate = value ? parseApiDate(value) : fallbackDate;
-  const selectedDate = new Date(
-    Math.min(maximumDate.getTime(), Math.max(minimumDate.getTime(), rawDate.getTime())),
-  );
-  const [iosPickerVisible, setIosPickerVisible] = useState(false);
-  const [iosDate, setIosDate] = useState(selectedDate);
+  const minYear = (customMinimumDate ?? dateYearsAgo(profileRules.maxAge)).getFullYear();
+  const maxYear = (customMaximumDate ?? dateYearsAgo(profileRules.minAge)).getFullYear();
 
-  function openPicker() {
-    if (Platform.OS === 'android') {
-      DateTimePickerAndroid.open({
-        value: selectedDate,
-        mode: 'date',
-        minimumDate,
-        maximumDate,
-        onValueChange: (_event, date) => {
-          if (date) {
-            onChange(formatDateForApi(date));
-          }
-        },
-      });
+  const [parts, setParts] = useState<Parts>(() => toParts(value));
+  const [focused, setFocused] = useState<'month' | 'day' | 'year' | null>(null);
+  const monthRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const dayRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const yearRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const [lastSyncedValue, setLastSyncedValue] = useState(value);
 
-      return;
-    }
-
-    setIosDate(selectedDate);
-    setIosPickerVisible(true);
+  if (lastSyncedValue !== value && toValue(parts) !== value) {
+    setLastSyncedValue(value);
+    setParts(toParts(value));
+  } else if (lastSyncedValue !== value) {
+    setLastSyncedValue(value);
   }
 
-  function saveIosDate() {
-    onChange(formatDateForApi(iosDate));
-    setIosPickerVisible(false);
+  function update(part: keyof Parts, raw: string, max: number, nextRef?: RefObject<ComponentRef<typeof TextInput> | null>) {
+    const digits = raw.replace(/\D/g, '');
+    const next = { ...parts, [part]: digits };
+
+    if (digits.length >= (part === 'year' ? 4 : 2)) {
+      const clamped = String(Math.min(Math.max(Number(digits), 1), max));
+      next[part] = clamped.padStart(part === 'year' ? 4 : 2, '0');
+      nextRef?.current?.focus();
+    } else {
+      next[part] = digits;
+    }
+
+    setParts(next);
+    const emitted = toValue(next);
+    setLastSyncedValue(emitted);
+    onChange(emitted);
+  }
+
+  function updateYear(raw: string) {
+    const digits = raw.replace(/\D/g, '').slice(0, 4);
+    const next = { ...parts, year: digits };
+
+    if (digits.length === 4) {
+      const year = Math.min(Math.max(Number(digits), minYear), maxYear);
+      next.year = String(year);
+    }
+
+    setParts(next);
+    const emitted = toValue(next);
+    setLastSyncedValue(emitted);
+    onChange(emitted);
+  }
+
+  const borderColor = error
+    ? theme.colors.danger
+    : focused
+      ? theme.colors.primary
+      : theme.colors.border;
+
+  function renderSegment(
+    part: 'month' | 'day' | 'year',
+    placeholder: string,
+    ref: RefObject<ComponentRef<typeof TextInput> | null>,
+  ) {
+    return (
+      <TextInput
+        accessibilityLabel={`${label} ${placeholder.toLowerCase()}`}
+        keyboardType="number-pad"
+        maxLength={part === 'year' ? 4 : 2}
+        onBlur={() => setFocused(null)}
+        onFocus={() => setFocused(part)}
+        placeholder={placeholder}
+        placeholderTextColor={theme.colors.placeholder}
+        ref={ref}
+        style={[styles.segment, { color: theme.colors.text }]}
+        value={parts[part]}
+        onChangeText={(text) =>
+          part === 'year'
+            ? updateYear(text)
+            : update(part, text, part === 'month' ? 12 : 31, part === 'month' ? dayRef : yearRef)
+        }
+      />
+    );
   }
 
   return (
     <View style={styles.container}>
       <AppText variant="label">{label}</AppText>
-      <Pressable
-        accessibilityLabel={value ? `${label}: ${value}` : `Choose ${label.toLowerCase()}`}
-        accessibilityRole="button"
-        onPress={openPicker}
-        style={({ pressed }) => [
-          styles.dateButton,
+      <View
+        style={[
+          styles.row,
           {
             backgroundColor: theme.colors.surface,
-            borderColor: error ? theme.colors.danger : theme.colors.border,
+            borderColor,
             borderRadius: theme.radii.md,
-            opacity: pressed ? 0.82 : 1,
+            borderWidth: focused || error ? 2 : 1,
           },
         ]}
       >
-        <AppText muted={!value}>
-          {value ? selectedDate.toLocaleDateString() : 'Select date'}
-        </AppText>
-        <MaterialCommunityIcons
-          color={theme.colors.muted}
-          name="calendar-month-outline"
-          size={22}
-        />
-      </Pressable>
+        {renderSegment('month', 'MM', monthRef)}
+        <AppText muted style={styles.separator}>/</AppText>
+        {renderSegment('day', 'DD', dayRef)}
+        <AppText muted style={styles.separator}>/</AppText>
+        {renderSegment('year', 'YYYY', yearRef)}
+      </View>
       {error ? (
         <AppText accessibilityRole="alert" style={{ color: theme.colors.danger }}>
           {error}
         </AppText>
-      ) : null}
-      {Platform.OS === 'ios' ? (
-        <Modal
-          animationType="fade"
-          onRequestClose={() => setIosPickerVisible(false)}
-          transparent
-          visible={iosPickerVisible}
-        >
-          <View
-            style={[styles.modalBackdrop, { backgroundColor: theme.colors.overlay }]}
-          >
-            <View
-              style={[
-                styles.modalCard,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: theme.radii.lg,
-                },
-              ]}
-            >
-              <DateTimePicker
-                display="spinner"
-                maximumDate={maximumDate}
-                minimumDate={minimumDate}
-                mode="date"
-                onValueChange={(_event, date) => {
-                  setIosDate(date);
-                }}
-                value={iosDate}
-              />
-              <AppButton title="Done" onPress={saveIosDate} />
-              <AppButton
-                title="Cancel"
-                onPress={() => setIosPickerVisible(false)}
-                variant="secondary"
-              />
-            </View>
-          </View>
-        </Modal>
       ) : null}
     </View>
   );
@@ -151,23 +154,21 @@ const styles = StyleSheet.create({
   container: {
     gap: 6,
   },
-  dateButton: {
+  row: {
     alignItems: 'center',
-    borderWidth: 1,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     minHeight: 52,
     paddingHorizontal: 14,
   },
-  modalBackdrop: {
-    alignItems: 'center',
+  segment: {
     flex: 1,
-    justifyContent: 'center',
-    padding: 24,
+    fontFamily: 'PlusJakartaSans_400Regular',
+    fontSize: 16,
+    minHeight: 50,
+    textAlign: 'center',
   },
-  modalCard: {
-    gap: 12,
-    padding: 20,
-    width: '100%',
+  separator: {
+    fontSize: 16,
+    paddingHorizontal: 4,
   },
 });

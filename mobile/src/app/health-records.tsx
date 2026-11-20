@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
 import { getErrorMessage, getFieldErrors } from '@/api/errors';
@@ -15,6 +15,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
+import { SkeletonCard } from '@/components/Skeleton';
 import { DatePickerField } from '@/components/DatePickerField';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -22,7 +23,6 @@ import { InlineMessage } from '@/components/InlineMessage';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { TextField } from '@/components/TextField';
-import { useTheme } from '@/theme/useTheme';
 import { dateYearsAgo, formatDateForApi, parseApiDate } from '@/utils/date';
 
 type RecordForm = {
@@ -38,7 +38,6 @@ const EMPTY_FORM: RecordForm = {
 };
 
 export default function HealthRecordsScreen() {
-  const theme = useTheme();
   const { token } = useAuth();
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<number | 'new' | null>(null);
@@ -237,12 +236,7 @@ export default function HealthRecordsScreen() {
       )}
 
       {recordsQuery.isPending ? (
-        <Card>
-          <View style={styles.loading}>
-            <ActivityIndicator color={theme.colors.primary} />
-            <AppText muted>Loading your records…</AppText>
-          </View>
-        </Card>
+        <SkeletonCard label="Loading your records" lines={3} />
       ) : recordsQuery.isError ? (
         <ErrorState
           isRetrying={recordsQuery.isFetching}

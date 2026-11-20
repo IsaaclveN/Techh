@@ -34,6 +34,7 @@ import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { GoalCard } from '@/components/GoalCard';
+import { SkeletonCard } from '@/components/Skeleton';
 import { HomeHero } from '@/components/HomeHero';
 import { WeatherCard } from '@/components/WeatherCard';
 import { ProgressRing } from '@/components/ProgressRing';
@@ -276,9 +277,7 @@ export default function HomeScreen() {
 
 
       {activitiesQuery.isPending ? (
-        <Card>
-          <AppText muted>Loading your saved activities…</AppText>
-        </Card>
+        <SkeletonCard label="Loading your saved activities" lines={3} />
       ) : activitiesQuery.isError ? (
         <ErrorState
           isRetrying={activitiesQuery.isFetching}
@@ -474,9 +473,7 @@ export default function HomeScreen() {
           <View style={styles.section}>
             <SectionHeader caption="Based on your saved activities" title="Your goals" />
             {goalsQuery.isPending ? (
-              <Card>
-                <AppText muted>Loading your goals…</AppText>
-              </Card>
+              <SkeletonCard label="Loading your goals" lines={2} />
             ) : goalsQuery.isError ? (
               <ErrorState
                 isRetrying={goalsQuery.isFetching}
@@ -556,9 +553,7 @@ export default function HomeScreen() {
           title="Recommendations"
         />
         {recommendationsQuery.isPending ? (
-          <Card>
-            <AppText muted>Preparing recommendations…</AppText>
-          </Card>
+          <SkeletonCard label="Preparing recommendations" lines={3} />
         ) : recommendationsQuery.isError ? (
           <ErrorState
             isRetrying={recommendationsQuery.isFetching}

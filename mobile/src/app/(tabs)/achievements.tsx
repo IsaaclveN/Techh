@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { getErrorMessage } from '@/api/errors';
 import { computeMilestones, getUnlockedAchievementIds, type Achievement } from '@/activities/achievements';
@@ -11,6 +11,7 @@ import { buildAchievementShareText } from '@/activities/share';
 import { useActivities } from '@/activities/useActivities';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
+import { SkeletonCard } from '@/components/Skeleton';
 import { ErrorState } from '@/components/ErrorState';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -93,7 +94,6 @@ function AchievementCard({ achievement }: { achievement: Achievement }) {
 }
 
 export default function AchievementsScreen() {
-  const theme = useTheme();
   const activitiesQuery = useActivities();
   const [now, setNow] = useState(() => new Date());
   const [isFocused, setIsFocused] = useState(false);
@@ -134,12 +134,7 @@ export default function AchievementsScreen() {
       />
 
       {activitiesQuery.isPending ? (
-        <Card>
-          <View style={styles.loading}>
-            <ActivityIndicator color={theme.colors.primary} />
-            <AppText muted>Loading your achievements…</AppText>
-          </View>
-        </Card>
+        <SkeletonCard label="Loading your achievements" lines={4} />
       ) : activitiesQuery.isError ? (
         <ErrorState
           isRetrying={activitiesQuery.isFetching}
