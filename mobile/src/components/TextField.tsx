@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/useTheme';
 type TextFieldProps = TextInputProps & {
   label: string;
   error?: string;
+  hint?: string;
   accessory?: ReactNode;
   icon?: ComponentProps<typeof MaterialCommunityIcons>['name'];
 };
@@ -15,6 +16,7 @@ type TextFieldProps = TextInputProps & {
 export function TextField({
   label,
   error,
+  hint,
   accessory,
   icon,
   style,
@@ -71,6 +73,10 @@ export function TextField({
       {error ? (
         <AppText accessibilityRole="alert" style={{ color: theme.colors.danger }} variant="label">
           {error}
+        </AppText>
+      ) : hint ? (
+        <AppText muted variant="caption">
+          {hint}
         </AppText>
       ) : null}
     </View>

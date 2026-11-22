@@ -2,13 +2,14 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { FadeIn } from '@/components/FadeIn';
 import { useTheme } from '@/theme/useTheme';
 
 export function AuthHeader({ title, subtitle }: { title: string; subtitle: string }) {
   const theme = useTheme();
 
   return (
-    <View style={styles.container}>
+    <FadeIn style={styles.container}>
       <View style={styles.brandRow}>
         <View style={[styles.logo, { backgroundColor: theme.colors.primary }]}>
           <MaterialCommunityIcons
@@ -25,7 +26,7 @@ export function AuthHeader({ title, subtitle }: { title: string; subtitle: strin
         </AppText>
         <AppText muted>{subtitle}</AppText>
       </View>
-    </View>
+    </FadeIn>
   );
 }
 

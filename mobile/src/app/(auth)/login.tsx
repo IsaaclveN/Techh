@@ -72,7 +72,7 @@ export default function LoginScreen() {
         error={fieldErrors.email}
         icon="email-outline"
         keyboardType="email-address"
-        label="Email"
+        label="Gmail address"
         onChangeText={(value) => {
           setEmail(value);
           setFieldErrors((current) => {

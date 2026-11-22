@@ -10,6 +10,7 @@ import { AppText } from '@/components/AppText';
 import { AuthHeader } from '@/components/AuthHeader';
 import { DatePickerField } from '@/components/DatePickerField';
 import { InlineMessage } from '@/components/InlineMessage';
+import { PasswordChecklist } from '@/components/PasswordChecklist';
 import { PasswordField } from '@/components/PasswordField';
 import { Screen } from '@/components/Screen';
 import { SocialAuthButtons } from '@/components/SocialAuthButtons';
@@ -190,6 +191,7 @@ export default function RegisterScreen() {
         error={fieldErrors.email}
         keyboardType="email-address"
         icon="email-outline"
+        hint="Use your @gmail.com address."
         label="Gmail address"
         onChangeText={(value) => updateTextField('email', value)}
         value={values.email}
@@ -212,9 +214,10 @@ export default function RegisterScreen() {
         }
         value={values.password_confirmation}
       />
-      <AppText muted variant="label">
-        Use at least 8 characters with uppercase, lowercase, number, and symbol.
-      </AppText>
+      <PasswordChecklist
+        confirmation={values.password_confirmation}
+        password={values.password}
+      />
       <DatePickerField
         error={fieldErrors.birth_date}
         label="Birth date"

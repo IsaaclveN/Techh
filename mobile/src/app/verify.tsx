@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getErrorMessage } from '@/api/errors';
 import { useAuth } from '@/auth/AuthProvider';
@@ -8,8 +8,8 @@ import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
 import { AuthHeader } from '@/components/AuthHeader';
 import { InlineMessage } from '@/components/InlineMessage';
+import { OtpCodeInput } from '@/components/OtpCodeInput';
 import { Screen } from '@/components/Screen';
-import { TextField } from '@/components/TextField';
 import { useTheme } from '@/theme/useTheme';
 
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -86,22 +86,18 @@ export default function VerifyScreen() {
             Sent to {user.email}
           </AppText>
         ) : null}
-        <TextField
-          autoCapitalize="none"
-          autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
+        <OtpCodeInput
           error={formError ?? undefined}
-          inputMode="numeric"
-          keyboardType="number-pad"
-          label="Verification code"
-          maxLength={6}
-          onChangeText={(value) => {
-            setCode(value.replace(/[^0-9]/g, ''));
+          onChange={(value) => {
+            setCode(value);
             setFormError(null);
           }}
-          placeholder="000000"
-          style={styles.codeInput}
           value={code}
         />
+
+        <AppText style={{ color: theme.colors.muted, textAlign: 'center' }} variant="caption">
+          Not in your inbox? Check the Spam or Promotions folder.
+        </AppText>
         {notice ? <InlineMessage message={notice} tone="info" /> : null}
         <AppButton
           disabled={code.length !== 6}
@@ -140,12 +136,6 @@ export default function VerifyScreen() {
 const styles = StyleSheet.create({
   form: {
     gap: 16,
-  },
-  codeInput: {
-    fontSize: 24,
-    fontWeight: '700',
-    letterSpacing: 8,
-    textAlign: 'center',
   },
   resend: {
     alignItems: 'center',
