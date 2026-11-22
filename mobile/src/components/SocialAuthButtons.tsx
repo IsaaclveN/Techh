@@ -71,7 +71,7 @@ export function SocialAuthButtons() {
       </View>
       {error ? <InlineMessage message={error} /> : null}
       {renderButton('google', 'google', 'Continue with Google')}
-      {renderButton('facebook', 'facebook', 'Continue with Facebook')}
+
     </View>
   );
 }
