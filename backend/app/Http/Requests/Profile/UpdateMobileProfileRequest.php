@@ -32,7 +32,7 @@ class UpdateMobileProfileRequest extends FormRequest
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($this->user()->getKey()),
+                Rule::unique('users', 'email')->ignore($this->user()?->getKey()),
             ],
             'birth_date' => [
                 'sometimes',

@@ -82,7 +82,7 @@ class UpdateGoalRequest extends FormRequest
         $goalId = $this->route('goal');
 
         return is_string($goalId) || is_int($goalId)
-            ? $this->user()->goals()->find($goalId)
+            ? $this->user()?->goals()->find($goalId)
             : null;
     }
 

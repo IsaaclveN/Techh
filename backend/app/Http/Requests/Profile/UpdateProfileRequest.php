@@ -23,7 +23,7 @@ class UpdateProfileRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('users', 'name')->ignore($this->user()->getKey()),
+                Rule::unique('users', 'name')->ignore($this->user()?->getKey()),
             ],
             'email' => [
                 'required',
@@ -31,7 +31,7 @@ class UpdateProfileRequest extends FormRequest
                 'email',
                 'max:255',
                 'ends_with:@gmail.com',
-                Rule::unique('users', 'email')->ignore($this->user()->getKey()),
+                Rule::unique('users', 'email')->ignore($this->user()?->getKey()),
             ],
         ];
     }
