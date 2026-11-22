@@ -567,7 +567,7 @@ export default function ProfileScreen() {
               <MenuRow
                 icon="school-outline"
                 label="App tutorial"
-                onPress={() => router.push('/onboarding')}
+                onPress={() => router.push({ pathname: '/onboarding', params: { replay: '1' } })}
               />
             </Card>
           </View>
