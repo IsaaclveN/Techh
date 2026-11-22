@@ -17,6 +17,7 @@ import { IntroSplash } from '@/components/IntroSplash';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { useTheme } from '@/theme/useTheme';
+import { hasSeenOnboarding, onOnboardingMarked } from '@/utils/onboardingGate';
 import { hasSeenPermissionsIntro, onPermissionsIntroMarked } from '@/utils/permissionsGate';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -27,6 +28,7 @@ function RootNavigator() {
   const theme = useTheme();
   const currentGroup = segments[0];
   const [permCheck, setPermCheck] = useState<{ id: number; seen: boolean } | null>(null);
+  const [onboardCheck, setOnboardCheck] = useState<{ id: number; seen: boolean } | null>(null);
   const userId = user?.id;
 
   useEffect(() => {
@@ -40,6 +42,11 @@ function RootNavigator() {
         setPermCheck({ id: userId, seen });
       }
     });
+    void hasSeenOnboarding(userId).then((seen) => {
+      if (active) {
+        setOnboardCheck({ id: userId, seen });
+      }
+    });
 
     return () => {
       active = false;
@@ -51,7 +58,17 @@ function RootNavigator() {
       return undefined;
     }
 
-    return onPermissionsIntroMarked(() => setPermCheck({ id: userId, seen: true }));
+    const offPermissions = onPermissionsIntroMarked(() =>
+      setPermCheck({ id: userId, seen: true }),
+    );
+    const offOnboarding = onOnboardingMarked(() =>
+      setOnboardCheck({ id: userId, seen: true }),
+    );
+
+    return () => {
+      offPermissions();
+      offOnboarding();
+    };
   }, [userId]);
 
   if (isLoading) {
@@ -71,6 +88,19 @@ function RootNavigator() {
     currentGroup !== 'permissions'
   ) {
     return <Redirect href="/permissions" />;
+  }
+
+  if (
+    token &&
+    user &&
+    user.email_verified !== false &&
+    permCheck?.id === user.id &&
+    permCheck.seen === true &&
+    onboardCheck?.id === user.id &&
+    onboardCheck.seen === false &&
+    currentGroup !== 'onboarding'
+  ) {
+    return <Redirect href="/onboarding" />;
   }
 
   if (token && currentGroup === '(auth)') {

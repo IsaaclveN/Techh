@@ -563,6 +563,12 @@ export default function ProfileScreen() {
                 label={`Reminder time — ${formatReminderTime(reminderTime)}`}
                 onPress={openReminderTimePicker}
               />
+              <MenuDivider />
+              <MenuRow
+                icon="school-outline"
+                label="App tutorial"
+                onPress={() => router.push('/onboarding')}
+              />
             </Card>
           </View>
         </>
