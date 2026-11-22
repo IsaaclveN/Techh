@@ -10,7 +10,6 @@ import { AuthHeader } from '@/components/AuthHeader';
 import { InlineMessage } from '@/components/InlineMessage';
 import { PasswordField } from '@/components/PasswordField';
 import { Screen } from '@/components/Screen';
-import { SocialAuthButtons } from '@/components/SocialAuthButtons';
 import { TextField } from '@/components/TextField';
 import { useTheme } from '@/theme/useTheme';
 
@@ -113,7 +112,6 @@ export default function LoginScreen() {
         size="lg"
         title="Sign in"
       />
-      <SocialAuthButtons />
       <View style={styles.footer}>
         <AppText muted>New to HealthSync?</AppText>
         <Link href="/(auth)/register" asChild>
