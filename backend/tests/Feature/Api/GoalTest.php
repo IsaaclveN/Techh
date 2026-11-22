@@ -197,7 +197,7 @@ class GoalTest extends TestCase
             ->deleteJson("/api/goals/{$goal->id}")
             ->assertNoContent();
 
-        $this->assertDatabaseMissing('goals', ['id' => $goal->id]);
+        $this->assertSoftDeleted('goals', ['id' => $goal->id]);
     }
 
     public function test_account_deletion_cascades_to_goals(): void

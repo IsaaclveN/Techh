@@ -87,7 +87,7 @@ class HealthRecordTest extends TestCase
         $this->deleteJson("/api/health-records/{$record->id}")
             ->assertNoContent();
 
-        $this->assertDatabaseMissing('health_records', ['id' => $record->id]);
+        $this->assertSoftDeleted('health_records', ['id' => $record->id]);
     }
 
     public function test_put_updates_a_health_record(): void
