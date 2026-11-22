@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppButton } from '@/components/AppButton';
 import { AppText } from '@/components/AppText';
+import { FadeIn } from '@/components/FadeIn';
 import { useTheme } from '@/theme/useTheme';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -26,33 +27,43 @@ export function EmptyState({
   const theme = useTheme();
 
   return (
-    <View style={styles.container}>
-      <View
-        style={[
-          styles.iconCircle,
-          { backgroundColor: theme.colors.primarySurface },
-        ]}
-      >
-        <MaterialCommunityIcons color={theme.colors.primaryText} name={icon} size={30} />
+    <FadeIn style={styles.container}>
+      <View style={[styles.ring, { borderColor: theme.colors.primarySurface }]}>
+        <View style={[styles.iconCircle, { backgroundColor: theme.colors.primarySurface }]}>
+          <MaterialCommunityIcons color={theme.colors.primaryText} name={icon} size={30} />
+        </View>
       </View>
-      <AppText style={styles.centered} variant="subtitle">
-        {title}
-      </AppText>
-      <AppText muted style={styles.centered}>
-        {description}
-      </AppText>
+      <View style={styles.copy}>
+        <AppText style={styles.centered} variant="subtitle">
+          {title}
+        </AppText>
+        <AppText muted style={styles.centered}>
+          {description}
+        </AppText>
+      </View>
       {actionTitle && onAction ? (
-        <AppButton onPress={onAction} title={actionTitle} />
+        <View style={styles.action}>
+          <AppButton onPress={onAction} title={actionTitle} />
+        </View>
       ) : null}
-    </View>
+    </FadeIn>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 12,
+    gap: 14,
+    paddingHorizontal: 8,
+    paddingVertical: 20,
+  },
+  ring: {
+    alignItems: 'center',
+    borderRadius: 44,
+    borderWidth: 6,
+    height: 88,
+    justifyContent: 'center',
+    width: 88,
   },
   iconCircle: {
     alignItems: 'center',
@@ -61,7 +72,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 64,
   },
+  copy: {
+    gap: 6,
+    maxWidth: 300,
+  },
   centered: {
     textAlign: 'center',
+  },
+  action: {
+    alignSelf: 'stretch',
   },
 });

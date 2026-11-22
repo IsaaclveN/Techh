@@ -112,6 +112,7 @@ function GoalActionChip({
 }
 
 export default function ProgressScreen() {
+  const theme = useTheme();
   const activitiesQuery = useActivities();
   const goalsQuery = useGoals();
   const updateGoalMutation = useUpdateGoal();
@@ -194,7 +195,7 @@ export default function ProgressScreen() {
                       : '—'
                   }
                 />
-                <View style={styles.recordDivider} />
+                <View style={[styles.recordDivider, { backgroundColor: theme.colors.border }]} />
                 <RecordStat
                   icon="speedometer"
                   label="Fastest pace"
@@ -207,7 +208,7 @@ export default function ProgressScreen() {
                       : '—'
                   }
                 />
-                <View style={styles.recordDivider} />
+                <View style={[styles.recordDivider, { backgroundColor: theme.colors.border }]} />
                 <RecordStat
                   icon="fire"
                   label="Best streak"
@@ -342,7 +343,6 @@ const styles = StyleSheet.create({
   },
   recordDivider: {
     alignSelf: 'stretch',
-    backgroundColor: 'rgba(148, 163, 184, 0.35)',
     marginVertical: 6,
     width: StyleSheet.hairlineWidth,
   },

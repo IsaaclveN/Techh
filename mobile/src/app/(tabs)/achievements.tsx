@@ -11,6 +11,8 @@ import { buildAchievementShareText } from '@/activities/share';
 import { useActivities } from '@/activities/useActivities';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
+import { FadeIn } from '@/components/FadeIn';
+import { ProgressRing } from '@/components/ProgressRing';
 import { SkeletonCard } from '@/components/Skeleton';
 import { ErrorState } from '@/components/ErrorState';
 import { Screen } from '@/components/Screen';
@@ -24,7 +26,13 @@ function AchievementCard({ achievement }: { achievement: Achievement }) {
   const progress = Math.min(1, achievement.current / achievement.target);
 
   return (
-    <Card>
+    <Card
+      style={
+        achievement.unlocked
+          ? { borderColor: theme.colors.accent, borderWidth: 1 }
+          : null
+      }
+    >
       <View style={styles.achievementRow}>
         <View
           style={[
@@ -83,7 +91,7 @@ function AchievementCard({ achievement }: { achievement: Achievement }) {
                 />
               </View>
               <AppText muted variant="caption">
-                {achievement.current} / {achievement.target}
+                {achievement.current} / {achievement.target} · {Math.round(progress * 100)}%
               </AppText>
             </View>
           )}
@@ -143,15 +151,47 @@ export default function AchievementsScreen() {
         />
       ) : milestones ? (
         <>
+          <FadeIn>
+            <Card tone="primary">
+              <View style={styles.summaryRow}>
+                <ProgressRing
+                  accessibilityLabel={`${unlockedCount} of ${milestones.achievements.length} milestones unlocked`}
+                  progress={milestones.achievements.length ? unlockedCount / milestones.achievements.length : 0}
+                  size={84}
+                  strokeWidth={9}
+                >
+                  <AppText variant="subtitle">
+                    {unlockedCount}/{milestones.achievements.length}
+                  </AppText>
+                </ProgressRing>
+                <View style={styles.summaryText}>
+                  <AppText variant="subtitle">
+                    {unlockedCount === milestones.achievements.length
+                      ? 'Every milestone unlocked'
+                      : unlockedCount === 0
+                        ? 'Your first badge is close'
+                        : 'Keep the streak going'}
+                  </AppText>
+                  <AppText muted variant="caption">
+                    Save activities to unlock new milestones and earn badges you can share.
+                  </AppText>
+                </View>
+              </View>
+            </Card>
+          </FadeIn>
           <View style={styles.section}>
-              <SectionHeader
-                caption={`${unlockedCount} of ${milestones.achievements.length} unlocked`}
-                title="Milestones"
-              />
-              {milestones.achievements.map((achievement) => (
-                <AchievementCard achievement={achievement} key={achievement.id} />
+            <SectionHeader
+              caption={`${unlockedCount} of ${milestones.achievements.length} unlocked`}
+              title="Milestones"
+            />
+            {[...milestones.achievements]
+              .sort((x, y) => Number(y.unlocked) - Number(x.unlocked))
+              .map((achievement, index) => (
+                <FadeIn delay={Math.min(index, 8) * 50} key={achievement.id}>
+                  <AchievementCard achievement={achievement} />
+                </FadeIn>
               ))}
-            </View>
+          </View>
         </>
       ) : null}
     </Screen>
@@ -162,14 +202,14 @@ const styles = StyleSheet.create({
   section: {
     gap: 10,
   },
-  tileRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  loading: {
+  summaryRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 12,
+    gap: 16,
+  },
+  summaryText: {
+    flex: 1,
+    gap: 4,
   },
   achievementRow: {
     alignItems: 'center',

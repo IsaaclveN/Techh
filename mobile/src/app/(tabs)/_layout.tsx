@@ -11,6 +11,7 @@ import {
 import { getSeenAchievementIds } from '@/activities/seenAchievements';
 import { useActivities } from '@/activities/useActivities';
 import { AnimatedTabBar } from '@/components/AnimatedTabBar';
+import { colors } from '@/theme/tokens';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -24,7 +25,7 @@ function icon(outline: IconName, filled: IconName) {
     focused: boolean;
     size: number;
   }) {
-    const iconColor = typeof color === 'string' ? color : '#4B5563';
+    const iconColor = typeof color === 'string' ? color : colors.light.muted;
 
     return (
       <MaterialCommunityIcons

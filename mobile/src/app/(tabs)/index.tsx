@@ -296,13 +296,13 @@ export default function HomeScreen() {
                   label="Activities"
                   value={String(summary.today.count)}
                 />
-                <View style={styles.todayDivider} />
+                <View style={[styles.todayDivider, { backgroundColor: theme.colors.border }]} />
                 <TodayStat
                   icon="map-marker-distance"
                   label="Distance"
                   value={formatDistance(summary.today.distanceMeters)}
                 />
-                <View style={styles.todayDivider} />
+                <View style={[styles.todayDivider, { backgroundColor: theme.colors.border }]} />
                 <TodayStat
                   icon="timer-outline"
                   label="Active time"
@@ -680,7 +680,6 @@ const styles = StyleSheet.create({
   },
   todayDivider: {
     alignSelf: 'stretch',
-    backgroundColor: 'rgba(148, 163, 184, 0.35)',
     marginVertical: 6,
     width: StyleSheet.hairlineWidth,
   },

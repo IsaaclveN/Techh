@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { FadeIn } from '@/components/FadeIn';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 type ScreenHeaderProps = {
@@ -12,7 +13,7 @@ type ScreenHeaderProps = {
 
 export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
   return (
-    <View style={styles.container}>
+    <FadeIn style={styles.container}>
       <View style={styles.text}>
         <AppText accessibilityRole="header" variant="display">
           {title}
@@ -21,7 +22,7 @@ export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
       </View>
       {action}
       <ThemeToggle />
-    </View>
+    </FadeIn>
   );
 }
 
