@@ -1,6 +1,13 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import type { TextInput as RNTextInput } from 'react-native';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { useTheme } from '@/theme/useTheme';
@@ -24,6 +31,8 @@ export function OtpCodeInput({
   const inputRef = useRef<ComponentRef<typeof RNTextInput>>(null);
   const [isFocused, setIsFocused] = useState(false);
   const activeIndex = Math.min(value.length, CODE_LENGTH - 1);
+  const { width: windowWidth } = useWindowDimensions();
+  const boxSide = Math.min(46, Math.floor((windowWidth - 40 - 8 * (CODE_LENGTH - 1)) / CODE_LENGTH));
 
   return (
     <View style={styles.container}>
@@ -52,6 +61,8 @@ export function OtpCodeInput({
                   borderColor,
                   borderRadius: theme.radii.md,
                   borderWidth: isFocused && index === activeIndex ? 2 : error ? 2 : 1,
+                  height: Math.min(56, boxSide + 10),
+                  width: boxSide,
                 },
               ]}
             >

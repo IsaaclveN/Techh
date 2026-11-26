@@ -26,7 +26,8 @@ class RecommendationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'insufficient_data')
             ->assertJsonPath('data.activity_count', 2)
-            ->assertJsonPath('data.recommendations.0.type', 'onboarding')
+            ->assertJsonPath('data.recommendations.0.type', 'profile')
+            ->assertJsonPath('data.recommendations.1.type', 'onboarding')
             ->assertJsonPath(
                 'data.model.minimum_activities',
                 config('healthsync.recommendation.min_activities'),
@@ -97,5 +98,110 @@ class RecommendationTest extends TestCase
         foreach (['diagnos', 'medication', 'prescrib', 'treatment'] as $term) {
             $this->assertStringNotContainsStringIgnoringCase($term, $bodies);
         }
+    }
+
+    public function test_profile_card_uses_height_and_weight_for_bmi_guidance(): void
+    {
+        $user = User::factory()->create([
+            'height_cm' => 170,
+            'weight_kg' => 95,
+        ]);
+        Activity::factory()->for($user)->count(6)->create();
+
+        $response = $this->actingAs($user)->getJson('/api/recommendations')->assertOk();
+
+        $profile = collect($response->json('data.recommendations'))
+            ->firstWhere('type', 'profile');
+
+        $this->assertNotNull($profile);
+        $this->assertStringContainsString('BMI 32.9', $profile['body']);
+        $this->assertStringContainsString('95.0 kg', $profile['body']);
+    }
+
+    public function test_new_account_is_not_asked_to_check_in_right_after_registering(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->getJson('/api/check-in')
+            ->assertOk()
+            ->assertJsonPath('data.due', false)
+            ->assertJsonPath('data.days_since', 0);
+    }
+
+    public function test_minor_profile_card_does_not_apply_adult_bmi_categories(): void
+    {
+        $user = User::factory()->create([
+            'birth_date' => now()->subYears(12)->toDateString(),
+            'height_cm' => 150,
+            'weight_kg' => 40,
+        ]);
+
+        $response = $this->actingAs($user)->getJson('/api/recommendations')->assertOk();
+        $body = collect($response->json('data.recommendations'))->firstWhere('type', 'profile')['body'];
+
+        $this->assertStringContainsString('BMI 17.8', $body);
+        $this->assertStringNotContainsString('underweight', $body);
+    }
+
+    public function test_check_in_is_due_two_weeks_after_registering_until_completed(): void
+    {
+        $user = User::factory()->create([
+            'created_at' => now()->subDays(15),
+        ]);
+
+        $this->actingAs($user)
+            ->getJson('/api/check-in')
+            ->assertOk()
+            ->assertJsonPath('data.due', true)
+            ->assertJsonPath('data.days_since', 15)
+            ->assertJsonPath('data.last_checkin_at', null);
+
+        $this->actingAs($user)
+            ->postJson('/api/check-in', ['weight_kg' => 62.5])
+            ->assertOk()
+            ->assertJsonPath('data.due', false)
+            ->assertJsonPath('data.days_since', 0);
+
+        $user->refresh();
+        $this->assertNotNull($user->last_checkin_at);
+        $this->assertSame('62.5', $user->weight_kg);
+        $this->assertDatabaseHas('health_records', [
+            'user_id' => $user->id,
+            'record_type' => 'Weight',
+        ]);
+    }
+
+    public function test_check_in_is_due_again_after_the_interval(): void
+    {
+        $intervalDays = (int) config('healthsync.checkin.interval_days');
+        $user = User::factory()->create([
+            'last_checkin_at' => now()->subDays($intervalDays + 1),
+        ]);
+
+        $this->actingAs($user)
+            ->getJson('/api/check-in')
+            ->assertOk()
+            ->assertJsonPath('data.due', true)
+            ->assertJsonPath('data.days_since', $intervalDays + 1);
+
+        $response = $this->actingAs($user)->getJson('/api/recommendations')->assertOk();
+
+        $this->assertTrue($response->json('data.check_in.due'));
+    }
+
+    public function test_check_in_validates_weight_within_configured_limits(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson('/api/check-in', ['weight_kg' => 999])
+            ->assertJsonValidationErrors(['weight_kg']);
+    }
+
+    public function test_check_in_requires_authentication(): void
+    {
+        $this->getJson('/api/check-in')->assertUnauthorized();
+        $this->postJson('/api/check-in', ['weight_kg' => 60])->assertUnauthorized();
     }
 }

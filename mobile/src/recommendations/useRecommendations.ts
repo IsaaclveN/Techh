@@ -11,6 +11,13 @@ export type Recommendation = {
   meta?: { suggested_minutes?: number };
 };
 
+export type CheckInStatus = {
+  due: boolean;
+  last_checkin_at: string | null;
+  days_since: number | null;
+  interval_days: number;
+};
+
 export type RecommendationsResult = {
   status: 'ok' | 'insufficient_data';
   activity_count: number;
@@ -21,6 +28,7 @@ export type RecommendationsResult = {
     silhouette?: number;
     weeks_analyzed?: number;
   };
+  check_in?: CheckInStatus;
   recommendations: Recommendation[];
 };
 

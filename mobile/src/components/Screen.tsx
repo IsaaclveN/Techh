@@ -1,5 +1,6 @@
 import { useEffect, useRef, type PropsWithChildren } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   RefreshControl,
   ScrollView,
@@ -71,9 +72,18 @@ export function Screen({ autoScroll = false, children, refreshing = false, onRef
 
     frame = requestAnimationFrame(tick);
 
+    const keyboardShown = Keyboard.addListener('keyboardDidShow', () => {
+      holdUntilRef.current = Number.POSITIVE_INFINITY;
+    });
+    const keyboardHidden = Keyboard.addListener('keyboardDidHide', () => {
+      holdUntilRef.current = Date.now() + TOUCH_PAUSE_MS;
+    });
+
     return () => {
       cancelAnimationFrame(frame);
       timers.forEach(clearTimeout);
+      keyboardShown.remove();
+      keyboardHidden.remove();
     };
   }, [autoScroll]);
 

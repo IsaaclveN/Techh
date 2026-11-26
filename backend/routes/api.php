@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CheckinController;
 use App\Http\Controllers\Api\DietController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\GoalController;
@@ -45,6 +46,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('goals', GoalController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/recommendations', [RecommendationController::class, 'index'])
         ->middleware('throttle:60,1');
+    Route::get('/check-in', [CheckinController::class, 'show']);
+    Route::post('/check-in', [CheckinController::class, 'store']);
     Route::post('/diet/parse', [DietController::class, 'parse']);
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
         ->middleware('throttle:6,1')

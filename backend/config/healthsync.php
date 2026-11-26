@@ -16,6 +16,9 @@ return [
         'max_daily_target_seconds' => 86400,
         'max_weekly_target_seconds' => 604800,
     ],
+    'checkin' => [
+        'interval_days' => 14,
+    ],
     'recommendation' => [
         'min_activities' => 5,
         'cluster_count' => 3,

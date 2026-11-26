@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'birth_date', 'height_cm', 'weight_kg'])]
+#[Fillable(['name', 'email', 'password', 'birth_date', 'height_cm', 'weight_kg', 'last_checkin_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -44,6 +44,25 @@ class User extends Authenticatable implements MustVerifyEmail
         $age = $this->age();
 
         return $age !== null && $age < 18;
+    }
+
+    /**
+     * Bi-weekly status check-in, counted from the last check-in or from registration.
+     *
+     * @return array{due: bool, last_checkin_at: string|null, days_since: int|null, interval_days: int}
+     */
+    public function checkInStatus(): array
+    {
+        $intervalDays = (int) config('healthsync.checkin.interval_days');
+        $since = $this->last_checkin_at ?? $this->created_at;
+        $daysSince = $since === null ? null : (int) $since->diffInDays(now());
+
+        return [
+            'due' => $daysSince === null || $daysSince >= $intervalDays,
+            'last_checkin_at' => $this->last_checkin_at?->toIso8601String(),
+            'days_since' => $daysSince,
+            'interval_days' => $intervalDays,
+        ];
     }
 
     public function issueVerificationCode(): string
@@ -171,6 +190,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'birth_date' => 'date',
             'height_cm' => 'decimal:1',
             'weight_kg' => 'decimal:1',
+            'last_checkin_at' => 'datetime',
             'profile_consent_at' => 'datetime',
             'verification_code_expires_at' => 'datetime',
             'verification_code_sent_at' => 'datetime',

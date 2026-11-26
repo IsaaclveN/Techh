@@ -63,6 +63,7 @@
                             </ul>
                     <ul id="tocify-header-authenticating-requests" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="authenticating-requests">
+                  
                     <a href="#authenticating-requests">Authenticating requests</a>
                 </li>
                             </ul>

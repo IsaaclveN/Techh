@@ -1,9 +1,11 @@
 import Constants, { AppOwnership } from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 const REMINDER_KEY = 'healthsync.reminders.enabled';
 const REMINDER_TIME_KEY = 'healthsync.reminders.time';
 const REMINDER_IDENTIFIER = 'healthsync.workout-reminder';
+const REMINDER_CHANNEL = 'workout-reminders';
 
 export type ReminderTime = { hour: number; minute: number };
 
@@ -15,6 +17,7 @@ const isExpoGo = Constants.appOwnership === AppOwnership.Expo;
 
 let notificationsModule: NotificationsModule | null | undefined;
 let handlerInstalled = false;
+let activeDateKey: string | null = null;
 
 // expo-notifications pulls in native modules missing from Expo Go, so it is
 // only imported in development/production builds.
@@ -33,9 +36,20 @@ async function loadNotifications(): Promise<NotificationsModule | null> {
 
   if (notificationsModule && !handlerInstalled) {
     handlerInstalled = true;
+
+    if (Platform.OS === 'android') {
+      await notificationsModule.setNotificationChannelAsync(REMINDER_CHANNEL, {
+        enableVibrate: true,
+        importance: notificationsModule.AndroidImportance.HIGH,
+        name: 'Workout alarm',
+        sound: 'default',
+        vibrationPattern: [0, 400, 200, 400],
+      }).catch(() => undefined);
+    }
+
     notificationsModule.setNotificationHandler({
       handleNotification: async () => ({
-        shouldPlaySound: false,
+        shouldPlaySound: true,
         shouldSetBadge: false,
         shouldShowBanner: true,
         shouldShowList: true,
@@ -85,16 +99,8 @@ export async function setReminderTime(time: ReminderTime): Promise<void> {
     return;
   }
 
-  const scheduled = await notifications
-    .getAllScheduledNotificationsAsync()
-    .catch(() => []);
-
-  if (!scheduled.some((item) => item.identifier === REMINDER_IDENTIFIER)) {
-    return;
-  }
-
   await notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
-  await scheduleDailyReminder(notifications, time);
+  await applySchedule(notifications);
 }
 
 export async function requestNotificationPermission(): Promise<void> {
@@ -116,6 +122,10 @@ export async function setReminderEnabled(enabled: boolean): Promise<boolean> {
   await SecureStore.setItemAsync(REMINDER_KEY, enabled ? 'true' : 'false');
   await notifications?.cancelAllScheduledNotificationsAsync().catch(() => undefined);
 
+  if (enabled && notifications) {
+    await applySchedule(notifications);
+  }
+
   return true;
 }
 
@@ -124,44 +134,87 @@ export async function cancelWorkoutReminders(): Promise<void> {
   await notifications?.cancelAllScheduledNotificationsAsync().catch(() => undefined);
 }
 
-async function scheduleDailyReminder(
-  notifications: NotificationsModule,
-  time: ReminderTime,
-): Promise<void> {
-  await notifications.scheduleNotificationAsync({
-    identifier: REMINDER_IDENTIFIER,
-    content: {
-      body: 'Wala ka pang workout today. Ten minutes lang — simulan na natin?',
-      title: 'Time to move',
-    },
-    trigger: {
-      type: notifications.SchedulableTriggerInputTypes.DAILY,
-      hour: time.hour,
-      minute: time.minute,
-    },
-  }).catch(() => undefined);
+const REMINDER_CONTENT = {
+  body: 'Wala ka pang workout today. Ten minutes lang — simulan na natin?',
+  sound: 'default',
+  title: 'Time to move',
+};
+
+/**
+ * One repeating alarm per weekday, so a single day can be skipped without
+ * silencing the rest. Today's alarm is skipped only while it is still ahead
+ * and the user already moved; a one-off covers the same weekday next week.
+ */
+async function applySchedule(notifications: NotificationsModule): Promise<void> {
+  if (!(await isReminderEnabled())) {
+    await notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
+
+    return;
+  }
+
+  const time = await getReminderTime();
+  const now = new Date();
+  const todayAlarm = new Date(now);
+  todayAlarm.setHours(time.hour, time.minute, 0, 0);
+  const skipToday = activeDateKey === now.toDateString() && todayAlarm > now;
+  const todayWeekday = now.getDay() + 1;
+  const scheduled = await notifications.getAllScheduledNotificationsAsync().catch(() => []);
+  const scheduledIds = new Set(scheduled.map((item) => item.identifier));
+  const cancel = async (identifier: string) => {
+    if (scheduledIds.has(identifier)) {
+      await notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined);
+    }
+  };
+
+  await cancel(REMINDER_IDENTIFIER);
+
+  for (let weekday = 1; weekday <= 7; weekday++) {
+    const identifier = `${REMINDER_IDENTIFIER}.${weekday}`;
+
+    if (skipToday && weekday === todayWeekday) {
+      await cancel(identifier);
+    } else if (!scheduledIds.has(identifier)) {
+      await notifications.scheduleNotificationAsync({
+        identifier,
+        content: REMINDER_CONTENT,
+        trigger: {
+          type: notifications.SchedulableTriggerInputTypes.WEEKLY,
+          channelId: REMINDER_CHANNEL,
+          weekday,
+          hour: time.hour,
+          minute: time.minute,
+        },
+      }).catch(() => undefined);
+    }
+  }
+
+  const nextWeekIdentifier = `${REMINDER_IDENTIFIER}.next-week`;
+
+  if (!skipToday) {
+    await cancel(nextWeekIdentifier);
+  } else if (!scheduledIds.has(nextWeekIdentifier)) {
+    const nextWeek = new Date(todayAlarm);
+    nextWeek.setDate(nextWeek.getDate() + 7);
+
+    await notifications.scheduleNotificationAsync({
+      identifier: nextWeekIdentifier,
+      content: REMINDER_CONTENT,
+      trigger: {
+        type: notifications.SchedulableTriggerInputTypes.DATE,
+        channelId: REMINDER_CHANNEL,
+        date: nextWeek,
+      },
+    }).catch(() => undefined);
+  }
 }
 
-/** Keeps the daily reminder in sync with the user's setting and today's activity. */
+/** Keeps the alarm in sync with the user's setting and today's activity. */
 export async function syncWorkoutReminder(hasActivityToday: boolean): Promise<void> {
-  const enabled = await isReminderEnabled();
+  activeDateKey = hasActivityToday ? new Date().toDateString() : null;
+
   const notifications = await loadNotifications();
 
-  if (!notifications) {
-    return;
+  if (notifications) {
+    await applySchedule(notifications);
   }
-
-  if (!enabled || hasActivityToday) {
-    await cancelWorkoutReminders();
-
-    return;
-  }
-
-  const scheduled = await notifications.getAllScheduledNotificationsAsync().catch(() => []);
-
-  if (scheduled.some((item) => item.identifier === REMINDER_IDENTIFIER)) {
-    return;
-  }
-
-  await scheduleDailyReminder(notifications, await getReminderTime());
 }

@@ -1,6 +1,6 @@
 import type { Tabs } from 'expo-router';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { useReducedMotion } from '@/theme/useReducedMotion';
@@ -47,9 +47,12 @@ function TabIcon({ children, focused }: { children: React.ReactNode; focused: bo
 export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, insets }: TabBarProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
+  const { width: screenWidth } = useWindowDimensions();
   const [width, setWidth] = useState(0);
   const [translateX] = useState(() => new Animated.Value(0));
   const segment = width / state.routes.length;
+  const labelFontSize = segment === 0 ? 12 : Math.min(12, Math.max(8.5, (segment - 4) / 7));
+  const iconSize = screenWidth < 360 ? 22 : 24;
   const target = state.index * segment + (segment - INDICATOR_WIDTH) / 2;
 
   useEffect(() => {
@@ -130,7 +133,7 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, ins
           >
             <View>
               <TabIcon focused={focused}>
-                {options.tabBarIcon?.({ focused, color, size: 24 })}
+                {options.tabBarIcon?.({ focused, color, size: iconSize })}
               </TabIcon>
               {badge !== undefined && badge !== null ? (
                 <View style={[styles.badge, { backgroundColor: theme.colors.danger }]}>
@@ -141,10 +144,13 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, ins
               ) : null}
             </View>
             <AppText
+              allowFontScaling={false}
+              numberOfLines={1}
               style={{
                 color,
                 fontFamily: focused ? 'PlusJakartaSans_700Bold' : 'PlusJakartaSans_600SemiBold',
-                fontSize: 12,
+                fontSize: labelFontSize,
+                flexShrink: 1,
               }}
             >
               {label}

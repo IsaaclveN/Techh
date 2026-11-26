@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -23,10 +24,13 @@ export function SegmentedControl<T extends string>({
   accessibilityLabel,
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const isTight = width > 0 && width / options.length < 104;
 
   return (
     <View
       accessibilityLabel={accessibilityLabel}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       accessibilityRole="radiogroup"
       style={[
         styles.container,
@@ -55,12 +59,18 @@ export function SegmentedControl<T extends string>({
                 borderRadius: theme.radii.md,
                 opacity: disabled ? 0.55 : pressed ? 0.85 : 1,
               },
+              isTight ? styles.optionTight : null,
             ]}
           >
-            {option.icon ? (
+            {option.icon && !isTight ? (
               <MaterialCommunityIcons color={textColor} name={option.icon} size={20} />
             ) : null}
-            <AppText style={{ color: textColor, fontWeight: '700' }}>
+            <AppText
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              numberOfLines={1}
+              style={{ color: textColor, flexShrink: 1, fontWeight: '700' }}
+            >
               {option.label}
             </AppText>
           </Pressable>
@@ -84,5 +94,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 48,
     paddingHorizontal: 12,
+  },
+  optionTight: {
+    paddingHorizontal: 4,
   },
 });

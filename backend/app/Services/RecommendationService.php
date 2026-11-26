@@ -22,6 +22,7 @@ class RecommendationService
      *     status: string,
      *     activity_count: int,
      *     model: array<string, mixed>,
+     *     check_in: array{due: bool, last_checkin_at: string|null, days_since: int|null, interval_days: int},
      *     recommendations: array<int, array<string, string>>
      * }
      */
@@ -45,7 +46,11 @@ class RecommendationService
                     'method' => 'k-means session clustering and least-squares weekly trend',
                     'minimum_activities' => $minActivities,
                 ],
-                'recommendations' => [$this->insufficientDataRecommendation($count, $minActivities)],
+                'check_in' => $user->checkInStatus(),
+                'recommendations' => array_values(array_filter([
+                    $this->profileRecommendation($user),
+                    $this->insufficientDataRecommendation($count, $minActivities),
+                ])),
             ];
         }
 
@@ -57,6 +62,7 @@ class RecommendationService
         $activeGoals = $user->goals()->where('is_active', true)->get();
 
         $recommendations = array_values(array_filter([
+            $this->profileRecommendation($user),
             $this->patternRecommendation($sessionAnalysis, $activities),
             $this->trendRecommendation($weeklyAnalysis, $referenceMinutes),
             $this->hydrationRecommendation($activities),
@@ -73,6 +79,7 @@ class RecommendationService
                 'weeks_analyzed' => $weeklyAnalysis['weeks'],
                 'minimum_activities' => $minActivities,
             ],
+            'check_in' => $user->checkInStatus(),
             'recommendations' => $recommendations,
         ];
     }
@@ -136,6 +143,62 @@ class RecommendationService
             'weekly_minutes' => $weeklyMinutes,
             'slope' => $fit['slope'] ?? null,
             'average_minutes' => count($weeklyMinutes) === 0 ? 0.0 : array_sum($weeklyMinutes) / count($weeklyMinutes),
+        ];
+    }
+
+    /**
+     * Profile-based guidance from BMI (height + weight) so tips match the user's build.
+     *
+     * @return array<string, string>
+     */
+    private function profileRecommendation(User $user): array
+    {
+        $heightM = $user->height_cm !== null ? (float) $user->height_cm / 100 : null;
+        $weightKg = $user->weight_kg !== null ? (float) $user->weight_kg : null;
+
+        if ($heightM === null || $heightM <= 0 || $weightKg === null) {
+            return [
+                'type' => 'profile',
+                'title' => 'Complete your profile',
+                'body' => 'Add your height and weight so tips can match your build.',
+                'evidence' => 'Personalization needs your profile stats.',
+            ];
+        }
+
+        $bmi = $weightKg / ($heightM * $heightM);
+
+        if ($user->isMinor()) {
+            return [
+                'type' => 'profile',
+                'title' => 'Tailored to your profile',
+                'body' => sprintf(
+                    'Your stats: %s kg, BMI %.1f. At %d, BMI is read against growth charts, so no category is shown. Aim for about an hour of activity a day.',
+                    number_format($weightKg, 1),
+                    $bmi,
+                    $user->age(),
+                ),
+                'evidence' => 'From your age, height and weight — keep them updated at each check-in.',
+            ];
+        }
+
+        [$category, $guidance] = match (true) {
+            $bmi < 18.5 => ['underweight', 'Steady sessions and fueling well matter more than intensity — build up gradually.'],
+            $bmi < 25 => ['healthy', 'Your BMI is in the healthy range — keep your routine consistent to maintain it.'],
+            $bmi < 30 => ['overweight', 'Low-impact sessions like brisk walking are a good fit — add a few minutes each week instead of pushing intensity.'],
+            default => ['obese', 'Short, frequent low-impact walks are gentler on joints — consistency over intensity.'],
+        };
+
+        return [
+            'type' => 'profile',
+            'title' => 'Tailored to your profile',
+            'body' => sprintf(
+                'Your stats: %s kg, BMI %.1f (%s). %s',
+                number_format($weightKg, 1),
+                $bmi,
+                $category,
+                $guidance,
+            ),
+            'evidence' => 'From your height and weight — keep them updated at each check-in.',
         ];
     }
 

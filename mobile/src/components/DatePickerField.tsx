@@ -161,6 +161,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   segment: {
+    minWidth: 0,
     flex: 1,
     fontFamily: 'PlusJakartaSans_400Regular',
     fontSize: 16,

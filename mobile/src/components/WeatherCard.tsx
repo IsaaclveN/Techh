@@ -97,15 +97,20 @@ export function WeatherCard() {
           />
         </View>
         <View style={styles.text}>
-          <AppText variant="subtitle">
+          <AppText numberOfLines={1} variant="subtitle">
             {Math.round(weather.temperatureC)}° · {condition.label}
           </AppText>
-          <AppText muted variant="caption">
-            {verdict.detail} {weather.windKmh > 0 ? `Wind ${Math.round(weather.windKmh)} km/h.` : ''}
-          </AppText>
+          {weather.windKmh > 0 ? (
+            <AppText muted variant="caption">
+              Wind {Math.round(weather.windKmh)} km/h
+            </AppText>
+          ) : null}
         </View>
         <StatusPill icon={toneIcon[verdict.tone]} label={verdict.headline} tone={verdict.tone} />
       </View>
+      <AppText muted variant="caption">
+        {verdict.detail}
+      </AppText>
       <AppText muted variant="caption">
         Weather from Open-Meteo using your approximate location.
       </AppText>

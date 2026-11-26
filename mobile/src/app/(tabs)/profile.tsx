@@ -541,17 +541,17 @@ export default function ProfileScreen() {
                   size={22}
                 />
                 <View style={styles.reminderLabel}>
-                  <AppText variant="label">Workout reminders</AppText>
+                  <AppText variant="label">Workout alarm</AppText>
                   <AppText muted variant="caption">
-                    Daily nudge when you have not moved that day.
+                    Rings at your set time on days you have not moved yet.
                   </AppText>
                 </View>
                 <Switch
-                  accessibilityLabel="Workout reminders"
+                  accessibilityLabel="Workout alarm"
                   onValueChange={(value) => {
                     void (async () => {
                       const saved = await setReminderEnabled(value);
-                      setReminderEnabledState(saved);
+                      setReminderEnabledState(value && saved);
                     })();
                   }}
                   value={reminderEnabled}
@@ -560,7 +560,7 @@ export default function ProfileScreen() {
               <MenuDivider />
               <MenuRow
                 icon="clock-outline"
-                label={`Reminder time — ${formatReminderTime(reminderTime)}`}
+                label={`Alarm time — ${formatReminderTime(reminderTime)}`}
                 onPress={openReminderTimePicker}
               />
               <MenuDivider />

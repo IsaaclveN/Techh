@@ -40,6 +40,7 @@ import { WeatherCard } from '@/components/WeatherCard';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
+import { TextField } from '@/components/TextField';
 import { computeGoalProgress } from '@/goals/progress';
 import { useGoals } from '@/goals/useGoals';
 import { useRecommendations } from '@/recommendations/useRecommendations';
@@ -170,6 +171,20 @@ export default function HomeScreen() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['healthRecords'] }),
   });
   const recommendationsQuery = useRecommendations();
+  const [checkinWeight, setCheckinWeight] = useState('');
+  const [checkinError, setCheckinError] = useState<string | null>(null);
+  const checkinMutation = useMutation({
+    mutationFn: async (weightKg: number) =>
+      (await api.post('/check-in', { weight_kg: weightKg })).data.data,
+    onSuccess: () => {
+      setCheckinError(null);
+      setCheckinWeight('');
+      void queryClient.invalidateQueries({ queryKey: ['recommendations'] });
+      void queryClient.invalidateQueries({ queryKey: ['mobileProfile'] });
+      void queryClient.invalidateQueries({ queryKey: ['healthRecords'] });
+    },
+    onError: (error) => setCheckinError(getErrorMessage(error)),
+  });
   const profileQuery = useQuery({
     queryKey: ['mobileProfile'],
     queryFn: async () => {
@@ -562,7 +577,53 @@ export default function HomeScreen() {
           />
         ) : recommendationsQuery.data ? (
           <>
-            {recommendationsQuery.data.recommendations.slice(0, 2).map((recommendation) => (
+            {recommendationsQuery.data.check_in?.due ? (
+              <Card>
+                <View style={styles.tipRow}>
+                  <MaterialCommunityIcons
+                    color={theme.colors.primaryText}
+                    name="clipboard-check-outline"
+                    size={24}
+                  />
+                  <View style={styles.tipText}>
+                    <AppText variant="subtitle">Time for your check-in</AppText>
+                    <AppText muted>
+                      {recommendationsQuery.data.check_in.days_since === null
+                        ? 'Log your current weight so your stats and tips stay accurate.'
+                        : `It's been ${recommendationsQuery.data.check_in.days_since} days. Update your weight to keep your stats and tips accurate.`}
+                    </AppText>
+                  </View>
+                </View>
+                <TextField
+                  error={checkinError ?? undefined}
+                  keyboardType="decimal-pad"
+                  label="Weight (kg)"
+                  onChangeText={(text) => {
+                    setCheckinWeight(text);
+                    setCheckinError(null);
+                  }}
+                  placeholder="e.g. 62"
+                  value={checkinWeight}
+                />
+                <AppButton
+                  icon="check"
+                  loading={checkinMutation.isPending}
+                  onPress={() => {
+                    const weight = Number(checkinWeight.replace(',', '.'));
+
+                    if (!checkinWeight.trim() || Number.isNaN(weight) || weight < 10 || weight > 300) {
+                      setCheckinError('Enter a weight between 10 and 300 kg.');
+
+                      return;
+                    }
+
+                    checkinMutation.mutate(weight);
+                  }}
+                  title="Save check-in"
+                />
+              </Card>
+            ) : null}
+            {recommendationsQuery.data.recommendations.slice(0, 3).map((recommendation) => (
               <Card key={recommendation.type}>
                 <View style={styles.tipRow}>
                   <MaterialCommunityIcons
